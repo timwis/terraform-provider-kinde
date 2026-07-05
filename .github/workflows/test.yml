@@ -1,0 +1,61 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go mod download
+      - run: go build -v ./...
+      - run: go vet ./...
+      - name: Check formatting
+        run: |
+          gofmt -s -l . | grep -v '_gen.go' > /tmp/fmt.out || true
+          if [ -s /tmp/fmt.out ]; then
+            echo "Files need gofmt:" && cat /tmp/fmt.out && exit 1
+          fi
+
+  unit-test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go test -v -cover ./internal/client/ ./tools/...
+      - run: go test -v -run 'TestResource|TestDataSource|TestProvider|Example' ./internal/provider/
+
+  acceptance-test:
+    name: Acceptance tests (Terraform ${{ matrix.terraform }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        terraform: ['1.8.*', '1.9.*']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ matrix.terraform }}
+          terraform_wrapper: false
+      # The acceptance suite is hermetic: it runs real terraform plan/apply
+      # cycles against an in-memory fake of the Kinde Management API.
+      - run: go test -v -cover -timeout 20m ./internal/provider/
+        env:
+          TF_ACC: '1'

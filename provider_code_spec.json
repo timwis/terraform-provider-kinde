@@ -1,0 +1,1129 @@
+{
+	"datasources": [
+		{
+			"name": "apis",
+			"schema": {
+				"attributes": [
+					{
+						"list_nested": {
+							"computed_optional_required": "computed",
+							"nested_object": {
+								"attributes": [
+									{
+										"name": "audience",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "A unique identifier for the API - commonly the URL. This value will be used as the `audience` parameter in authorization claims."
+										}
+									},
+									{
+										"name": "id",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "The unique ID for the API."
+										}
+									},
+									{
+										"bool": {
+											"computed_optional_required": "computed",
+											"description": "Whether or not it is the Kinde management API."
+										},
+										"name": "is_management_api"
+									},
+									{
+										"name": "name",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "The API's name."
+										}
+									},
+									{
+										"list_nested": {
+											"computed_optional_required": "computed",
+											"nested_object": {
+												"attributes": [
+													{
+														"name": "id",
+														"string": {
+															"computed_optional_required": "computed"
+														}
+													},
+													{
+														"name": "key",
+														"string": {
+															"computed_optional_required": "computed"
+														}
+													}
+												]
+											}
+										},
+										"name": "scopes"
+									}
+								]
+							}
+						},
+						"name": "apis"
+					}
+				]
+			}
+		},
+		{
+			"name": "applications",
+			"schema": {
+				"attributes": [
+					{
+						"list_nested": {
+							"computed_optional_required": "computed",
+							"nested_object": {
+								"attributes": [
+									{
+										"name": "id",
+										"string": {
+											"computed_optional_required": "computed"
+										}
+									},
+									{
+										"name": "name",
+										"string": {
+											"computed_optional_required": "computed"
+										}
+									},
+									{
+										"name": "type",
+										"string": {
+											"computed_optional_required": "computed"
+										}
+									}
+								]
+							}
+						},
+						"name": "applications"
+					}
+				]
+			}
+		},
+		{
+			"name": "business",
+			"schema": {
+				"attributes": [
+					{
+						"name": "code",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The unique ID for the business."
+						}
+					},
+					{
+						"name": "created_on",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Date of business creation in ISO 8601 format."
+						}
+					},
+					{
+						"name": "email",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Email address associated with business."
+						}
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "Whether your business uses clickwrap agreements."
+						},
+						"name": "has_clickwrap"
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "Whether your business shows Kinde branding."
+						},
+						"name": "has_kinde_branding"
+					},
+					{
+						"name": "industry",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The industry your business is in."
+						}
+					},
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Your business's name."
+						}
+					},
+					{
+						"name": "phone",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Phone number associated with business."
+						}
+					},
+					{
+						"name": "privacy_url",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Your Privacy policy URL."
+						}
+					},
+					{
+						"name": "terms_url",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Your Terms and Conditions URL."
+						}
+					},
+					{
+						"name": "timezone",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The timezone your business is in."
+						}
+					}
+				]
+			}
+		},
+		{
+			"name": "organization",
+			"schema": {
+				"attributes": [
+					{
+						"name": "code",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's code."
+						}
+					},
+					{
+						"list": {
+							"computed_optional_required": "computed",
+							"description": "Domains allowed for self-sign up to this environment.  Empty array means no restrictions.",
+							"element_type": {
+								"string": {}
+							}
+						},
+						"name": "allowed_domains"
+					},
+					{
+						"name": "background_color",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"name": "background_color_dark",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"int64": {
+							"computed_optional_required": "computed",
+							"description": "The border radius for buttons. Value is px, Kinde transforms to rem for rendering"
+						},
+						"name": "button_border_radius"
+					},
+					{
+						"name": "button_color",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"name": "button_color_dark",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"name": "button_text_color",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"name": "button_text_color_dark",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"int64": {
+							"computed_optional_required": "computed",
+							"description": "The border radius for cards. Value is px, Kinde transforms to rem for rendering"
+						},
+						"name": "card_border_radius"
+					},
+					{
+						"name": "color_scheme",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The color scheme for the environment used for meta tags based on the theme code"
+						}
+					},
+					{
+						"name": "created_on",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Date of organization creation in ISO 8601 format."
+						}
+					},
+					{
+						"name": "external_id",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's external identifier - commonly used when migrating from or mapping to other systems."
+						}
+					},
+					{
+						"name": "favicon_fallback",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The favicon URL to be used as a fallback in browsers that don't support SVG, add a PNG"
+						}
+					},
+					{
+						"name": "favicon_svg",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's SVG favicon URL. Optimal format for most browsers"
+						}
+					},
+					{
+						"name": "handle",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "A unique handle for the organization - can be used for dynamic callback urls."
+						}
+					},
+					{
+						"int64": {
+							"computed_optional_required": "computed",
+							"description": "The border radius for inputs. Value is px, Kinde transforms to rem for rendering"
+						},
+						"name": "input_border_radius"
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"deprecation_message": "This attribute is deprecated.",
+							"description": "Deprecated - Use 'is_auto_membership_enabled' instead"
+						},
+						"name": "is_allow_registrations"
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "If users become members of this organization when the org code is supplied during authentication."
+						},
+						"name": "is_auto_membership_enabled"
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "Whether the organization is the default organization."
+						},
+						"name": "is_default"
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "Whether the organization is currently suspended or not."
+						},
+						"name": "is_suspended"
+					},
+					{
+						"name": "link_color",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"name": "link_color_dark",
+						"single_nested": {
+							"attributes": [
+								{
+									"name": "hex",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "hsl",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								},
+								{
+									"name": "raw",
+									"string": {
+										"computed_optional_required": "computed"
+									}
+								}
+							],
+							"computed_optional_required": "computed"
+						}
+					},
+					{
+						"name": "logo",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's logo URL."
+						}
+					},
+					{
+						"name": "logo_dark",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's logo URL to be used for dark themes."
+						}
+					},
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's name."
+						}
+					},
+					{
+						"name": "sender_email",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The email address that will be used in emails. Requires custom SMTP to be set up."
+						}
+					},
+					{
+						"name": "sender_name",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The name of the organization that will be used in emails"
+						}
+					},
+					{
+						"name": "suspended_on",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The date the organization was suspended in ISO 8601 format. Null if not suspended."
+						}
+					},
+					{
+						"name": "theme_code",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Whether the environment is forced into light mode, dark mode or user preference"
+						}
+					}
+				]
+			}
+		},
+		{
+			"name": "organizations",
+			"schema": {
+				"attributes": [
+					{
+						"list_nested": {
+							"computed_optional_required": "computed",
+							"nested_object": {
+								"attributes": [
+									{
+										"name": "code",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "The unique identifier for the organization."
+										}
+									},
+									{
+										"name": "external_id",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "The organization's external identifier - commonly used when migrating from or mapping to other systems."
+										}
+									},
+									{
+										"name": "handle",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "A unique handle for the organization - can be used for dynamic callback urls."
+										}
+									},
+									{
+										"bool": {
+											"computed_optional_required": "computed",
+											"description": "If users become members of this organization when the org code is supplied during authentication."
+										},
+										"name": "is_auto_membership_enabled"
+									},
+									{
+										"bool": {
+											"computed_optional_required": "computed",
+											"description": "Whether the organization is the default organization."
+										},
+										"name": "is_default"
+									},
+									{
+										"name": "name",
+										"string": {
+											"computed_optional_required": "computed",
+											"description": "The organization's name."
+										}
+									}
+								]
+							}
+						},
+						"name": "organizations"
+					}
+				]
+			}
+		}
+	],
+	"provider": {
+		"name": "kinde"
+	},
+	"resources": [
+		{
+			"name": "api",
+			"schema": {
+				"attributes": [
+					{
+						"name": "audience",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "A unique identifier for the API - commonly the URL. This value will be used as the `audience` parameter in authorization claims. (1-64 characters)"
+						}
+					},
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The name of the API. (1-64 characters)."
+						}
+					},
+					{
+						"name": "id",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The API's ID."
+						}
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "Whether or not it is the Kinde management API."
+						},
+						"name": "is_management_api"
+					}
+				]
+			}
+		},
+		{
+			"name": "application",
+			"schema": {
+				"attributes": [
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The application's name."
+						}
+					},
+					{
+						"name": "org_code",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "Scope an M2M application to an org (Plus plan required)."
+						}
+					},
+					{
+						"name": "type",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The application's type. Use `reg` for regular server rendered applications, `spa` for single-page applications, `m2m` for machine-to-machine applications, and `device` for devices and IoT.",
+							"validators": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+											}
+										],
+										"schema_definition": "stringvalidator.OneOf(\n\"reg\",\n\"spa\",\n\"m2m\",\n\"device\",\n)"
+									}
+								}
+							]
+						}
+					},
+					{
+						"name": "id",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The identifier for the application."
+						}
+					},
+					{
+						"name": "client_id",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The application's client ID."
+						}
+					},
+					{
+						"name": "client_secret",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The application's client secret.",
+							"sensitive": true
+						}
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "Whether the application has a cancel button to allow users to exit the auth flow [Beta]."
+						},
+						"name": "has_cancel_button"
+					},
+					{
+						"name": "homepage_uri",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The homepage link to your application."
+						}
+					},
+					{
+						"name": "login_uri",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The default login route for resolving session issues."
+						}
+					}
+				]
+			}
+		},
+		{
+			"name": "environment_variable",
+			"schema": {
+				"attributes": [
+					{
+						"bool": {
+							"computed_optional_required": "computed_optional",
+							"description": "Whether the environment variable is sensitive. Secrets are not-readable by you or your team after creation."
+						},
+						"name": "is_secret"
+					},
+					{
+						"name": "key",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The name of the environment variable (max 128 characters)."
+						}
+					},
+					{
+						"name": "value",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The value of the new environment variable (max 2048 characters)."
+						}
+					},
+					{
+						"name": "id",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The environment variable's ID."
+						}
+					},
+					{
+						"name": "created_on",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The date the environment variable was created."
+						}
+					}
+				]
+			}
+		},
+		{
+			"name": "organization",
+			"schema": {
+				"attributes": [
+					{
+						"name": "background_color",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - background color."
+						}
+					},
+					{
+						"name": "background_color_dark",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - dark mode background color."
+						}
+					},
+					{
+						"name": "button_color",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - button color."
+						}
+					},
+					{
+						"name": "button_color_dark",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - dark mode button color."
+						}
+					},
+					{
+						"name": "button_text_color",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - button text color."
+						}
+					},
+					{
+						"name": "button_text_color_dark",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - dark mode button text color."
+						}
+					},
+					{
+						"name": "external_id",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's external identifier - commonly used when migrating from or mapping to other systems."
+						}
+					},
+					{
+						"name": "handle",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "A unique handle for the organization - can be used for dynamic callback urls."
+						}
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed_optional",
+							"description": "If users become members of this organization when the org code is supplied during authentication."
+						},
+						"name": "is_auto_membership_enabled"
+					},
+					{
+						"name": "link_color",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - link color."
+						}
+					},
+					{
+						"name": "link_color_dark",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - dark mode link color."
+						}
+					},
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The organization's name."
+						}
+					},
+					{
+						"name": "sender_email",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The email address that will be used in emails. Requires custom SMTP to be set up."
+						}
+					},
+					{
+						"name": "sender_name",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The name of the organization that will be used in emails"
+						}
+					},
+					{
+						"name": "theme_code",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The organization's brand settings - theme/mode 'light' | 'dark' | 'user_preference'."
+						}
+					},
+					{
+						"name": "code",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Response code."
+						}
+					},
+					{
+						"list": {
+							"computed_optional_required": "computed_optional",
+							"description": "Domains allowed for self-sign up to this environment.  Empty array means no restrictions.",
+							"element_type": {
+								"string": {}
+							}
+						},
+						"name": "allowed_domains"
+					},
+					{
+						"int64": {
+							"computed_optional_required": "computed",
+							"description": "The border radius for buttons. Value is px, Kinde transforms to rem for rendering"
+						},
+						"name": "button_border_radius"
+					},
+					{
+						"int64": {
+							"computed_optional_required": "computed",
+							"description": "The border radius for cards. Value is px, Kinde transforms to rem for rendering"
+						},
+						"name": "card_border_radius"
+					},
+					{
+						"name": "color_scheme",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The color scheme for the environment used for meta tags based on the theme code"
+						}
+					},
+					{
+						"name": "created_on",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "Date of organization creation in ISO 8601 format."
+						}
+					},
+					{
+						"name": "favicon_fallback",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The favicon URL to be used as a fallback in browsers that don't support SVG, add a PNG"
+						}
+					},
+					{
+						"name": "favicon_svg",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's SVG favicon URL. Optimal format for most browsers"
+						}
+					},
+					{
+						"int64": {
+							"computed_optional_required": "computed",
+							"description": "The border radius for inputs. Value is px, Kinde transforms to rem for rendering"
+						},
+						"name": "input_border_radius"
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed",
+							"description": "Whether the organization is the default organization."
+						},
+						"name": "is_default"
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed_optional",
+							"description": "Whether the organization is currently suspended or not."
+						},
+						"name": "is_suspended"
+					},
+					{
+						"name": "logo",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's logo URL."
+						}
+					},
+					{
+						"name": "logo_dark",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The organization's logo URL to be used for dark themes."
+						}
+					},
+					{
+						"name": "suspended_on",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The date the organization was suspended in ISO 8601 format. Null if not suspended."
+						}
+					}
+				]
+			}
+		},
+		{
+			"name": "permission",
+			"schema": {
+				"attributes": [
+					{
+						"name": "description",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The permission's description."
+						}
+					},
+					{
+						"name": "key",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The permission identifier to use in code."
+						}
+					},
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The permission's name."
+						}
+					},
+					{
+						"name": "id",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The unique identifier of the resource."
+						}
+					}
+				]
+			}
+		},
+		{
+			"name": "role",
+			"schema": {
+				"attributes": [
+					{
+						"name": "assignment_permission_id",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The public ID of the permission required to assign this role to users. If null, no permission is required."
+						}
+					},
+					{
+						"name": "description",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The role's description."
+						}
+					},
+					{
+						"bool": {
+							"computed_optional_required": "computed_optional",
+							"description": "Set role as default for new users."
+						},
+						"name": "is_default_role"
+					},
+					{
+						"name": "key",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The role identifier to use in code."
+						}
+					},
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The role's name."
+						}
+					},
+					{
+						"name": "id",
+						"string": {
+							"computed_optional_required": "computed",
+							"description": "The identifier for the role."
+						}
+					}
+				]
+			}
+		},
+		{
+			"name": "webhook",
+			"schema": {
+				"attributes": [
+					{
+						"name": "description",
+						"string": {
+							"computed_optional_required": "computed_optional",
+							"description": "The webhook description"
+						}
+					},
+					{
+						"name": "endpoint",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The webhook endpoint url"
+						}
+					},
+					{
+						"list": {
+							"computed_optional_required": "required",
+							"description": "Array of event type keys",
+							"element_type": {
+								"string": {}
+							}
+						},
+						"name": "event_types"
+					},
+					{
+						"name": "name",
+						"string": {
+							"computed_optional_required": "required",
+							"description": "The webhook name"
+						}
+					},
+					{
+						"name": "id",
+						"string": {
+							"computed_optional_required": "computed"
+						}
+					}
+				]
+			}
+		}
+	],
+	"version": "0.1"
+}

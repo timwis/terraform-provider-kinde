@@ -1,0 +1,214 @@
+# Generator config for tfplugingen-openapi.
+#
+# Maps Kinde Management API (OpenAPI 3.0) endpoints to Terraform provider
+# code specification. Regenerate with:
+#
+#   make generate-spec
+#
+# Kinde wraps most single-entity responses in an envelope like
+# {code, message, <entity>{...}}. The envelope fields are ignored here and the
+# nested entity attributes are hoisted to the top level by tools/specflatten.
+provider:
+  name: kinde
+
+resources:
+  api:
+    create:
+      path: /api/v1/apis
+      method: POST
+    read:
+      path: /api/v1/apis/{api_id}
+      method: GET
+    delete:
+      path: /api/v1/apis/{api_id}
+      method: DELETE
+    schema:
+      ignores:
+        - code
+        - message
+        - api.applications
+        - api.scopes
+      attributes:
+        aliases:
+          api_id: id
+
+  application:
+    create:
+      path: /api/v1/applications
+      method: POST
+    read:
+      path: /api/v1/applications/{application_id}
+      method: GET
+    update:
+      path: /api/v1/applications/{application_id}
+      method: PATCH
+    delete:
+      path: /api/v1/applications/{application_id}
+      method: DELETE
+    schema:
+      ignores:
+        - code
+        - message
+      attributes:
+        aliases:
+          application_id: id
+
+  organization:
+    create:
+      path: /api/v1/organization
+      method: POST
+    read:
+      path: /api/v1/organization
+      method: GET
+    update:
+      path: /api/v1/organization/{org_code}
+      method: PATCH
+    delete:
+      path: /api/v1/organization/{org_code}
+      method: DELETE
+    schema:
+      ignores:
+        - expand
+        - billing
+        - is_allow_registrations
+        - is_create_billing_customer
+        - billing_email
+        - billing_plan_code
+        - feature_flags
+
+  role:
+    create:
+      path: /api/v1/roles
+      method: POST
+    read:
+      path: /api/v1/roles/{role_id}
+      method: GET
+    update:
+      path: /api/v1/roles/{role_id}
+      method: PATCH
+    delete:
+      path: /api/v1/roles/{role_id}
+      method: DELETE
+    schema:
+      ignores:
+        - code
+        - message
+      attributes:
+        aliases:
+          role_id: id
+
+  permission:
+    create:
+      path: /api/v1/permissions
+      method: POST
+    read:
+      path: /api/v1/permissions
+      method: GET
+    update:
+      path: /api/v1/permissions/{permission_id}
+      method: PATCH
+    delete:
+      path: /api/v1/permissions/{permission_id}
+      method: DELETE
+    schema:
+      ignores:
+        - code
+        - message
+        - permissions
+        - sort
+        - page_size
+        - next_token
+
+  webhook:
+    create:
+      path: /api/v1/webhooks
+      method: POST
+    read:
+      path: /api/v1/webhooks
+      method: GET
+    update:
+      path: /api/v1/webhooks/{webhook_id}
+      method: PATCH
+    delete:
+      path: /api/v1/webhooks/{webhook_id}
+      method: DELETE
+    schema:
+      ignores:
+        - code
+        - message
+        - webhooks
+
+  environment_variable:
+    create:
+      path: /api/v1/environment_variables
+      method: POST
+    read:
+      path: /api/v1/environment_variables/{variable_id}
+      method: GET
+    update:
+      path: /api/v1/environment_variables/{variable_id}
+      method: PATCH
+    delete:
+      path: /api/v1/environment_variables/{variable_id}
+      method: DELETE
+    schema:
+      ignores:
+        - code
+        - message
+      attributes:
+        aliases:
+          variable_id: id
+
+data_sources:
+  organization:
+    read:
+      path: /api/v1/organization
+      method: GET
+    schema:
+      ignores:
+        - expand
+        - billing
+
+  organizations:
+    read:
+      path: /api/v1/organizations
+      method: GET
+    schema:
+      ignores:
+        - code
+        - message
+        - sort
+        - page_size
+        - next_token
+
+  applications:
+    read:
+      path: /api/v1/applications
+      method: GET
+    schema:
+      ignores:
+        - code
+        - message
+        - sort
+        - page_size
+        - next_token
+
+  apis:
+    read:
+      path: /api/v1/apis
+      method: GET
+    schema:
+      ignores:
+        - code
+        - message
+        - expand
+        - next_token
+
+  business:
+    read:
+      path: /api/v1/business
+      method: GET
+    schema:
+      ignores:
+        - code
+        - message
