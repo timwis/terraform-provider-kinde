@@ -218,6 +218,45 @@ func TestApplicationCRUD(t *testing.T) {
 	}
 }
 
+// Kinde returns application types as display names in some responses; reads
+// must normalise them to the reg/spa/m2m/device codes used everywhere else.
+func TestApplicationTypeNormalisedOnRead(t *testing.T) {
+	f := newFakeKinde(t)
+	f.mux.HandleFunc("GET /api/v1/applications/app_1", func(w http.ResponseWriter, r *http.Request) {
+		respond(t, w, 200, map[string]any{
+			"code": "OK", "message": "Success",
+			"application": map[string]any{"id": "app_1", "name": "My app", "type": "Back-end web"},
+		})
+	})
+	f.mux.HandleFunc("GET /api/v1/applications", func(w http.ResponseWriter, r *http.Request) {
+		respond(t, w, 200, map[string]any{
+			"code": "OK", "message": "Success",
+			"applications": []map[string]any{
+				{"id": "app_1", "name": "My app", "type": "Machine to machine (M2M)"},
+				{"id": "app_2", "name": "Other app", "type": "spa"},
+			},
+		})
+	})
+	c := f.client(t)
+	ctx := t.Context()
+
+	app, err := c.GetApplication(ctx, "app_1")
+	if err != nil {
+		t.Fatalf("GetApplication: %v", err)
+	}
+	if app.Type == nil || *app.Type != "reg" {
+		t.Errorf("expected type %q to normalise to \"reg\", got %+v", "Back-end web", app.Type)
+	}
+
+	apps, err := c.ListApplications(ctx)
+	if err != nil {
+		t.Fatalf("ListApplications: %v", err)
+	}
+	if len(apps) != 2 || apps[0].Type != "m2m" || apps[1].Type != "spa" {
+		t.Errorf("unexpected normalised list: %+v", apps)
+	}
+}
+
 func TestAPICRUD(t *testing.T) {
 	f := newFakeKinde(t)
 	f.mux.HandleFunc("POST /api/v1/apis", func(w http.ResponseWriter, r *http.Request) {

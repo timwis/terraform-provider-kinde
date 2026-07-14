@@ -18,6 +18,29 @@ type Application struct {
 	HasCancelButton *bool   `json:"has_cancel_button,omitempty"`
 }
 
+// applicationTypeCodes maps the display names Kinde uses for application
+// types in some responses (e.g. the applications nested in GET
+// /api/v1/apis/{api_id}) to the reg/spa/m2m/device codes used by the create
+// request and the rest of the API.
+var applicationTypeCodes = map[string]string{
+	"Back-end web":             "reg",
+	"Front-end and mobile":     "spa",
+	"Machine to machine (M2M)": "m2m",
+	"Device and IoT":           "device",
+}
+
+// normalizeApplicationType rewrites a display-name application type to its
+// code, passing codes and unrecognised values through unchanged.
+func normalizeApplicationType(t *string) *string {
+	if t == nil {
+		return nil
+	}
+	if code, ok := applicationTypeCodes[*t]; ok {
+		return &code
+	}
+	return t
+}
+
 // CreateApplicationRequest is the body for CreateApplication.
 type CreateApplicationRequest struct {
 	Name    string  `json:"name"`
@@ -59,6 +82,7 @@ func (c *Client) GetApplication(ctx context.Context, id string) (*Application, e
 	if env.Application == nil {
 		return nil, errMissingEntity("application")
 	}
+	env.Application.Type = normalizeApplicationType(env.Application.Type)
 	return env.Application, nil
 }
 
@@ -90,5 +114,11 @@ func (c *Client) ListApplications(ctx context.Context) ([]ApplicationListItem, e
 		out = append(out, p.Applications...)
 		return p.NextToken
 	})
-	return out, err
+	if err != nil {
+		return nil, err
+	}
+	for i := range out {
+		out[i].Type = *normalizeApplicationType(&out[i].Type)
+	}
+	return out, nil
 }

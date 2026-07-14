@@ -7,9 +7,20 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
+
+// expectUpdate asserts that the plan updates the resource in place rather
+// than destroying and recreating it.
+func expectUpdate(address string) resource.ConfigPlanChecks {
+	return resource.ConfigPlanChecks{
+		PreApply: []plancheck.PlanCheck{
+			plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
+		},
+	}
+}
 
 // Acceptance tests run real terraform plan/apply cycles against the stateful
 // in-memory fake of the Kinde Management API, so they are hermetic and run
@@ -50,6 +61,7 @@ resource "kinde_application" "test" {
   homepage_uri = "https://example.com"
 }
 `,
+				ConfigPlanChecks: expectUpdate("kinde_application.test"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("kinde_application.test", tfjsonpath.New("name"), knownvalue.StringExact("Acceptance app renamed")),
 					statecheck.ExpectKnownValue("kinde_application.test", tfjsonpath.New("login_uri"), knownvalue.StringExact("https://example.com/login")),
@@ -60,6 +72,54 @@ resource "kinde_application" "test" {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: []string{"client_secret", "org_code"},
+			},
+		},
+	})
+}
+
+// TestAccApplicationImportThenRename covers the workflow of adopting an
+// application that was created outside Terraform: import it, then change only
+// its name. The plan must be an in-place update, never a destroy/recreate
+// (regression: the write-only org_code attribute used to force replacement on
+// every post-import change).
+func TestAccApplicationImportThenRename(t *testing.T) {
+	f := newFakeKinde(t)
+	f.mu.Lock()
+	f.applications["app_dashboard"] = map[string]any{
+		"id": "app_dashboard", "name": "Dashboard app", "type": "reg",
+		"client_id": "app_dashboard", "client_secret": "secret_app_dashboard",
+	}
+	f.mu.Unlock()
+
+	config := f.providerConfig() + `
+resource "kinde_application" "imported" {
+  name = "Dashboard app"
+  type = "reg"
+}
+`
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:             config,
+				ResourceName:       "kinde_application.imported",
+				ImportState:        true,
+				ImportStateId:      "app_dashboard",
+				ImportStatePersist: true,
+			},
+			{
+				Config: f.providerConfig() + `
+resource "kinde_application" "imported" {
+  name = "Dashboard app renamed"
+  type = "reg"
+}
+`,
+				ConfigPlanChecks: expectUpdate("kinde_application.imported"),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("kinde_application.imported", tfjsonpath.New("name"), knownvalue.StringExact("Dashboard app renamed")),
+					statecheck.ExpectKnownValue("kinde_application.imported", tfjsonpath.New("id"), knownvalue.StringExact("app_dashboard")),
+				},
 			},
 		},
 	})
@@ -123,6 +183,7 @@ resource "kinde_organization" "test" {
   allowed_domains  = ["https://acme.com"]
 }
 `,
+				ConfigPlanChecks: expectUpdate("kinde_organization.test"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("kinde_organization.test", tfjsonpath.New("name"), knownvalue.StringExact("Acme Corp Renamed")),
 					statecheck.ExpectKnownValue("kinde_organization.test", tfjsonpath.New("background_color"), knownvalue.StringExact("#000000")),
@@ -161,6 +222,7 @@ resource "kinde_role" "test" {
   description = "Full access to everything"
 }
 `,
+				ConfigPlanChecks: expectUpdate("kinde_role.test"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("kinde_role.test", tfjsonpath.New("description"), knownvalue.StringExact("Full access to everything")),
 				},
@@ -202,6 +264,7 @@ resource "kinde_permission" "test" {
   description = "Allows reading reports"
 }
 `,
+				ConfigPlanChecks: expectUpdate("kinde_permission.test"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("kinde_permission.test", tfjsonpath.New("name"), knownvalue.StringExact("Read reports v2")),
 				},
@@ -246,6 +309,7 @@ resource "kinde_webhook" "test" {
   event_types = ["user.created"]
 }
 `,
+				ConfigPlanChecks: expectUpdate("kinde_webhook.test"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("kinde_webhook.test", tfjsonpath.New("name"), knownvalue.StringExact("My hook renamed")),
 				},
@@ -279,6 +343,7 @@ resource "kinde_environment_variable" "test" {
   value = "https://api2.example.com"
 }
 `,
+				ConfigPlanChecks: expectUpdate("kinde_environment_variable.test"),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("kinde_environment_variable.test", tfjsonpath.New("value"), knownvalue.StringExact("https://api2.example.com")),
 				},

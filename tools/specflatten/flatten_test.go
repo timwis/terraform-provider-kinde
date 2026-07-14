@@ -14,6 +14,7 @@ const inputSpec = `{
         "attributes": [
           {"name": "name", "string": {"computed_optional_required": "required"}},
           {"name": "type", "string": {"computed_optional_required": "required"}},
+          {"name": "org_code", "string": {"computed_optional_required": "computed_optional"}},
           {
             "name": "application",
             "single_nested": {
@@ -197,6 +198,18 @@ func TestOrganizationEnvelopeAndMessageDropped(t *testing.T) {
 	}
 	if _, exists := org["organization"]; exists {
 		t.Error("nested 'organization' envelope should have been dropped")
+	}
+}
+
+// A computed attribute the API never returns would sit null in state and be
+// planned as unknown on every change, so write-only request fields must be
+// plain optional.
+func TestWriteOnlyAttributesBecomeOptional(t *testing.T) {
+	spec := transformed(t)
+	app := attrs(t, findNamed(t, spec, "resources", "application"))
+	_, body := testAttrType(app["org_code"])
+	if got := body["computed_optional_required"]; got != "optional" {
+		t.Errorf("'org_code' should be optional, got %v", got)
 	}
 }
 

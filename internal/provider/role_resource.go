@@ -143,9 +143,7 @@ func (r *roleResource) readIntoModel(ctx context.Context, id string, prior *reso
 	m.Name = types.StringPointerValue(role.Name)
 	m.Description = types.StringPointerValue(role.Description)
 	m.IsDefaultRole = types.BoolPointerValue(role.IsDefaultRole)
-	// assignment_permission_id is write-only in the API.
-	if prior.AssignmentPermissionId.IsUnknown() {
-		m.AssignmentPermissionId = types.StringNull()
-	}
+	// assignment_permission_id is write-only in the API, so the prior value
+	// is carried over as-is.
 	return &m, nil
 }
