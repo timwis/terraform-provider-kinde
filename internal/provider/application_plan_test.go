@@ -60,17 +60,17 @@ func failOnErrorDiags(t *testing.T, stage string, diags []*tfprotov6.Diagnostic)
 	}
 }
 
-// applicationSchema returns the kinde_application object type and the set of
-// computed attributes, read from the provider's own schema.
-func applicationSchema(t *testing.T, srv tfprotov6.ProviderServer) (tftypes.Object, map[string]bool) {
+// resourceSchema returns a resource's object type and the set of computed
+// attributes, read from the provider's own schema.
+func resourceSchema(t *testing.T, srv tfprotov6.ProviderServer, typeName string) (tftypes.Object, map[string]bool) {
 	t.Helper()
 	schemaResp, err := srv.GetProviderSchema(context.Background(), &tfprotov6.GetProviderSchemaRequest{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	rs, ok := schemaResp.ResourceSchemas["kinde_application"]
+	rs, ok := schemaResp.ResourceSchemas[typeName]
 	if !ok {
-		t.Fatal("provider has no kinde_application schema")
+		t.Fatalf("provider has no %s schema", typeName)
 	}
 	computed := map[string]bool{}
 	for _, a := range rs.Block.Attributes {
@@ -105,24 +105,33 @@ func proposedNewState(t *testing.T, objType tftypes.Object, prior, config tftype
 	return tftypes.NewValue(objType, out)
 }
 
-// importAndPlanRename seeds the fake with a pre-existing application, imports
-// it, refreshes, and plans a name-only config change, returning the
-// RequiresReplace paths of the resulting plan.
-func importAndPlanRename(t *testing.T, seed map[string]any) []*tftypes.AttributePath {
+// nullConfigWith builds a config object value where every attribute is null
+// except the given overrides.
+func nullConfigWith(objType tftypes.Object, overrides map[string]tftypes.Value) tftypes.Value {
+	vals := map[string]tftypes.Value{}
+	for name, ty := range objType.AttributeTypes {
+		if v, ok := overrides[name]; ok {
+			vals[name] = v
+		} else {
+			vals[name] = tftypes.NewValue(ty, nil)
+		}
+	}
+	return tftypes.NewValue(objType, vals)
+}
+
+// importAndPlanChange imports importID into typeName's state (with two reads,
+// as Terraform performs after import and on plan refresh) and plans the given
+// config, returning the RequiresReplace paths of the resulting plan.
+func importAndPlanChange(t *testing.T, f *fakeKinde, typeName, importID string, configOverrides map[string]tftypes.Value) []*tftypes.AttributePath {
 	t.Helper()
 	ctx := context.Background()
 
-	f := newFakeKinde(t)
-	f.mu.Lock()
-	f.applications["app_pre1"] = seed
-	f.mu.Unlock()
-
 	srv := planProtoServer(t, f.URL)
-	objType, computed := applicationSchema(t, srv)
+	objType, computed := resourceSchema(t, srv, typeName)
 
 	importResp, err := srv.ImportResourceState(ctx, &tfprotov6.ImportResourceStateRequest{
-		TypeName: "kinde_application",
-		ID:       "app_pre1",
+		TypeName: typeName,
+		ID:       importID,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -136,7 +145,7 @@ func importAndPlanRename(t *testing.T, seed map[string]any) []*tftypes.Attribute
 	state := importResp.ImportedResources[0].State
 	for _, stage := range []string{"ReadResource(import)", "ReadResource(refresh)"} {
 		readResp, err := srv.ReadResource(ctx, &tfprotov6.ReadResourceRequest{
-			TypeName:     "kinde_application",
+			TypeName:     typeName,
 			CurrentState: state,
 		})
 		if err != nil {
@@ -151,18 +160,7 @@ func importAndPlanRename(t *testing.T, seed map[string]any) []*tftypes.Attribute
 		t.Fatal(err)
 	}
 
-	config := tftypes.NewValue(objType, map[string]tftypes.Value{
-		"name":              tftypes.NewValue(tftypes.String, "My app renamed"),
-		"type":              tftypes.NewValue(tftypes.String, "reg"),
-		"org_code":          tftypes.NewValue(tftypes.String, nil),
-		"login_uri":         tftypes.NewValue(tftypes.String, nil),
-		"homepage_uri":      tftypes.NewValue(tftypes.String, nil),
-		"id":                tftypes.NewValue(tftypes.String, nil),
-		"client_id":         tftypes.NewValue(tftypes.String, nil),
-		"client_secret":     tftypes.NewValue(tftypes.String, nil),
-		"has_cancel_button": tftypes.NewValue(tftypes.Bool, nil),
-	})
-
+	config := nullConfigWith(objType, configOverrides)
 	configDV, err := tfprotov6.NewDynamicValue(objType, config)
 	if err != nil {
 		t.Fatal(err)
@@ -173,7 +171,7 @@ func importAndPlanRename(t *testing.T, seed map[string]any) []*tftypes.Attribute
 	}
 
 	planResp, err := srv.PlanResourceChange(ctx, &tfprotov6.PlanResourceChangeRequest{
-		TypeName:         "kinde_application",
+		TypeName:         typeName,
 		PriorState:       state,
 		Config:           &configDV,
 		ProposedNewState: &proposedDV,
@@ -183,6 +181,20 @@ func importAndPlanRename(t *testing.T, seed map[string]any) []*tftypes.Attribute
 	}
 	failOnErrorDiags(t, "PlanResourceChange", planResp.Diagnostics)
 	return planResp.RequiresReplace
+}
+
+// importAndPlanRename covers the application-specific rename scenario.
+func importAndPlanRename(t *testing.T, seed map[string]any) []*tftypes.AttributePath {
+	t.Helper()
+	f := newFakeKinde(t)
+	f.mu.Lock()
+	f.applications["app_pre1"] = seed
+	f.mu.Unlock()
+
+	return importAndPlanChange(t, f, "kinde_application", "app_pre1", map[string]tftypes.Value{
+		"name": tftypes.NewValue(tftypes.String, "My app renamed"),
+		"type": tftypes.NewValue(tftypes.String, "reg"),
+	})
 }
 
 func TestResourceApplicationImportRenamePlansUpdate(t *testing.T) {
