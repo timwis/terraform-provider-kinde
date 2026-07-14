@@ -59,7 +59,7 @@ resource "kinde_organization" "acme" {
 
 - `button_border_radius` (Number) The border radius for buttons. Value is px, Kinde transforms to rem for rendering
 - `card_border_radius` (Number) The border radius for cards. Value is px, Kinde transforms to rem for rendering
-- `code` (String) Response code.
+- `code` (String) The unique identifier for the organization.
 - `color_scheme` (String) The color scheme for the environment used for meta tags based on the theme code
 - `created_on` (String) Date of organization creation in ISO 8601 format.
 - `favicon_fallback` (String) The favicon URL to be used as a fallback in browsers that don't support SVG, add a PNG

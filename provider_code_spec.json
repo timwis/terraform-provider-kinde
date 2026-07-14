@@ -193,7 +193,7 @@
 					{
 						"name": "code",
 						"string": {
-							"computed_optional_required": "computed_optional",
+							"computed_optional_required": "required",
 							"description": "The organization's code."
 						}
 					},
@@ -896,7 +896,7 @@
 						"name": "code",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "Response code."
+							"description": "The unique identifier for the organization."
 						}
 					},
 					{

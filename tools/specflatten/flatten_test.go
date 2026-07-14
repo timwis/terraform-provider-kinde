@@ -43,6 +43,7 @@ const inputSpec = `{
       "schema": {
         "attributes": [
           {"name": "name", "string": {"computed_optional_required": "required"}},
+          {"name": "code", "string": {"computed_optional_required": "computed", "description": "Response code."}},
           {"name": "message", "string": {"computed_optional_required": "computed"}},
           {"name": "organization", "single_nested": {"computed_optional_required": "computed", "attributes": []}},
           {"name": "is_suspended", "bool": {"computed_optional_required": "computed"}}
@@ -196,6 +197,15 @@ func TestOrganizationEnvelopeAndMessageDropped(t *testing.T) {
 	}
 	if _, exists := org["organization"]; exists {
 		t.Error("nested 'organization' envelope should have been dropped")
+	}
+}
+
+func TestOrganizationCodeDescriptionOverridden(t *testing.T) {
+	spec := transformed(t)
+	org := attrs(t, findNamed(t, spec, "resources", "organization"))
+	_, body := testAttrType(org["code"])
+	if got := body["description"]; got != "The unique identifier for the organization." {
+		t.Errorf("'code' description should be overridden, got %v", got)
 	}
 }
 

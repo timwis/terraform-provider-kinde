@@ -62,7 +62,6 @@ func (d *organizationDataSource) Read(ctx context.Context, req datasource.ReadRe
 		return
 	}
 
-	// An empty code returns the default organization.
 	org, err := d.client.GetOrganization(ctx, config.Code.ValueString())
 	if err != nil {
 		resp.Diagnostics.AddError("Unable to read organization", err.Error())

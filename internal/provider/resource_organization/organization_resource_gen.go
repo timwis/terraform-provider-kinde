@@ -67,8 +67,8 @@ func OrganizationResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"code": schema.StringAttribute{
 				Computed:            true,
-				Description:         "Response code.",
-				MarkdownDescription: "Response code.",
+				Description:         "The unique identifier for the organization.",
+				MarkdownDescription: "The unique identifier for the organization.",
 			},
 			"color_scheme": schema.StringAttribute{
 				Computed:            true,
