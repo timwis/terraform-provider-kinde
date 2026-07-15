@@ -14,6 +14,7 @@ const inputSpec = `{
         "attributes": [
           {"name": "name", "string": {"computed_optional_required": "required"}},
           {"name": "type", "string": {"computed_optional_required": "required"}},
+          {"name": "org_code", "string": {"computed_optional_required": "computed_optional"}},
           {
             "name": "application",
             "single_nested": {
@@ -43,6 +44,7 @@ const inputSpec = `{
       "schema": {
         "attributes": [
           {"name": "name", "string": {"computed_optional_required": "required"}},
+          {"name": "code", "string": {"computed_optional_required": "computed", "description": "Response code."}},
           {"name": "message", "string": {"computed_optional_required": "computed"}},
           {"name": "organization", "single_nested": {"computed_optional_required": "computed", "attributes": []}},
           {"name": "is_suspended", "bool": {"computed_optional_required": "computed"}}
@@ -196,6 +198,27 @@ func TestOrganizationEnvelopeAndMessageDropped(t *testing.T) {
 	}
 	if _, exists := org["organization"]; exists {
 		t.Error("nested 'organization' envelope should have been dropped")
+	}
+}
+
+// A computed attribute the API never returns would sit null in state and be
+// planned as unknown on every change, so write-only request fields must be
+// plain optional.
+func TestWriteOnlyAttributesBecomeOptional(t *testing.T) {
+	spec := transformed(t)
+	app := attrs(t, findNamed(t, spec, "resources", "application"))
+	_, body := testAttrType(app["org_code"])
+	if got := body["computed_optional_required"]; got != "optional" {
+		t.Errorf("'org_code' should be optional, got %v", got)
+	}
+}
+
+func TestOrganizationCodeDescriptionOverridden(t *testing.T) {
+	spec := transformed(t)
+	org := attrs(t, findNamed(t, spec, "resources", "organization"))
+	_, body := testAttrType(org["code"])
+	if got := body["description"]; got != "The unique identifier for the organization." {
+		t.Errorf("'code' description should be overridden, got %v", got)
 	}
 }
 

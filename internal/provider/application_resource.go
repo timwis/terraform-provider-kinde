@@ -164,7 +164,12 @@ func (r *applicationResource) readIntoModel(ctx context.Context, id string, prio
 	m := *prior
 	m.Id = types.StringValue(app.ID)
 	m.Name = types.StringPointerValue(app.Name)
-	m.Type = types.StringPointerValue(app.Type)
+	// Keep the prior type when the response omits it: the type of an
+	// existing application can never change, and overwriting it with null
+	// would force a replacement on the next plan.
+	if app.Type != nil {
+		m.Type = types.StringPointerValue(app.Type)
+	}
 	m.ClientId = types.StringPointerValue(app.ClientID)
 	m.LoginUri = types.StringPointerValue(app.LoginURI)
 	m.HomepageUri = types.StringPointerValue(app.HomepageURI)
@@ -174,9 +179,7 @@ func (r *applicationResource) readIntoModel(ctx context.Context, id string, prio
 	if prior.ClientSecret.IsNull() || prior.ClientSecret.IsUnknown() {
 		m.ClientSecret = types.StringPointerValue(app.ClientSecret)
 	}
-	// org_code is create-only and never returned by the API.
-	if prior.OrgCode.IsUnknown() {
-		m.OrgCode = types.StringNull()
-	}
+	// org_code is create-only and never returned by the API, so the prior
+	// value is carried over as-is.
 	return &m, nil
 }

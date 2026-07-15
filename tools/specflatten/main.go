@@ -10,9 +10,16 @@
 //   - drops residual envelope fields (e.g. message),
 //   - forces resource IDs to be computed,
 //   - adds a computed id for resources whose create response has no ID,
-//   - marks secrets as sensitive, and
+//   - marks secrets as sensitive,
 //   - promotes attributes that are settable via update endpoints (but absent
-//     from the create request) from computed to optional+computed.
+//     from the create request) from computed to optional+computed,
+//   - demotes write-only request attributes from optional+computed to plain
+//     optional (a computed attribute the API never echoes back sits null in
+//     state, and the framework then plans it as unknown on every change,
+//     which turns plan modifiers like RequiresReplace into forced
+//     replacements), and
+//   - overrides descriptions that the merge picked up from the wrong schema
+//     (e.g. an entity attribute that collides with an envelope field).
 //
 // Usage: specflatten -input provider_code_spec.json -output provider_code_spec.json
 package main
@@ -27,11 +34,13 @@ import (
 
 // rules describes the adjustments for a single resource or data source.
 type rules struct {
-	envelope      string   // single_nested attribute to hoist, "" for none
-	drop          []string // top-level attributes to remove
-	addComputedID bool     // add a computed string "id" if missing
-	sensitive     []string // attributes to mark sensitive
-	promote       []string // attributes to switch to computed_optional
+	envelope      string            // single_nested attribute to hoist, "" for none
+	drop          []string          // top-level attributes to remove
+	addComputedID bool              // add a computed string "id" if missing
+	sensitive     []string          // attributes to mark sensitive
+	promote       []string          // attributes to switch to computed_optional
+	writeOnly     []string          // attributes to switch to plain optional
+	descriptions  map[string]string // attribute description overrides
 }
 
 var resourceRules = map[string]rules{
@@ -42,6 +51,9 @@ var resourceRules = map[string]rules{
 		envelope:  "application",
 		sensitive: []string{"client_secret"},
 		promote:   []string{"login_uri", "homepage_uri"},
+		// org_code is accepted at create but never returned by any read
+		// endpoint, so it must not be computed.
+		writeOnly: []string{"org_code"},
 	},
 	"environment_variable": {
 		envelope: "environment_variable",
@@ -49,12 +61,21 @@ var resourceRules = map[string]rules{
 	"organization": {
 		drop:    []string{"message", "organization"},
 		promote: []string{"is_suspended", "allowed_domains"},
+		// The read response's "code" (the org identifier) collides with the
+		// create response's "code" (the HTTP status string), and the merge
+		// keeps the latter's description.
+		descriptions: map[string]string{
+			"code": "The unique identifier for the organization.",
+		},
 	},
 	"permission": {
 		addComputedID: true,
 	},
 	"role": {
 		envelope: "role",
+		// assignment_permission_id is accepted on create/update but never
+		// returned by the read endpoint.
+		writeOnly: []string{"assignment_permission_id"},
 	},
 	"webhook": {
 		envelope: "webhook",
@@ -198,6 +219,14 @@ func apply(attrList []any, r rules, forceComputedID bool) []any {
 			if name == p {
 				body["computed_optional_required"] = "computed_optional"
 			}
+		}
+		for _, o := range r.writeOnly {
+			if name == o {
+				body["computed_optional_required"] = "optional"
+			}
+		}
+		if desc, ok := r.descriptions[name]; ok {
+			body["description"] = desc
 		}
 	}
 	return out

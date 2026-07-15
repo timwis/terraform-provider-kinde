@@ -54,7 +54,6 @@ func ApplicationResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"org_code": schema.StringAttribute{
 				Optional:            true,
-				Computed:            true,
 				Description:         "Scope an M2M application to an org (Plus plan required).",
 				MarkdownDescription: "Scope an M2M application to an org (Plus plan required).",
 			},

@@ -14,7 +14,6 @@ func RoleResourceSchema(ctx context.Context) schema.Schema {
 		Attributes: map[string]schema.Attribute{
 			"assignment_permission_id": schema.StringAttribute{
 				Optional:            true,
-				Computed:            true,
 				Description:         "The public ID of the permission required to assign this role to users. If null, no permission is required.",
 				MarkdownDescription: "The public ID of the permission required to assign this role to users. If null, no permission is required.",
 			},

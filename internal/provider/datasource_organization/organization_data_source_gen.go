@@ -149,8 +149,7 @@ func OrganizationDataSourceSchema(ctx context.Context) schema.Schema {
 				MarkdownDescription: "The border radius for cards. Value is px, Kinde transforms to rem for rendering",
 			},
 			"code": schema.StringAttribute{
-				Optional:            true,
-				Computed:            true,
+				Required:            true,
 				Description:         "The organization's code.",
 				MarkdownDescription: "The organization's code.",
 			},

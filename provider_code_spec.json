@@ -193,7 +193,7 @@
 					{
 						"name": "code",
 						"string": {
-							"computed_optional_required": "computed_optional",
+							"computed_optional_required": "required",
 							"description": "The organization's code."
 						}
 					},
@@ -672,7 +672,7 @@
 					{
 						"name": "org_code",
 						"string": {
-							"computed_optional_required": "computed_optional",
+							"computed_optional_required": "optional",
 							"description": "Scope an M2M application to an org (Plus plan required)."
 						}
 					},
@@ -896,7 +896,7 @@
 						"name": "code",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "Response code."
+							"description": "The unique identifier for the organization."
 						}
 					},
 					{
@@ -1038,7 +1038,7 @@
 					{
 						"name": "assignment_permission_id",
 						"string": {
-							"computed_optional_required": "computed_optional",
+							"computed_optional_required": "optional",
 							"description": "The public ID of the permission required to assign this role to users. If null, no permission is required."
 						}
 					},
