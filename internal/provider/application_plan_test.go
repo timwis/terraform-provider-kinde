@@ -121,8 +121,9 @@ func nullConfigWith(objType tftypes.Object, overrides map[string]tftypes.Value) 
 
 // importAndPlanChange imports importID into typeName's state (with two reads,
 // as Terraform performs after import and on plan refresh) and plans the given
-// config, returning the RequiresReplace paths of the resulting plan.
-func importAndPlanChange(t *testing.T, f *fakeKinde, typeName, importID string, configOverrides map[string]tftypes.Value) []*tftypes.AttributePath {
+// config, returning the planned state and the RequiresReplace paths of the
+// resulting plan.
+func importAndPlanChange(t *testing.T, f *fakeKinde, typeName, importID string, configOverrides map[string]tftypes.Value) (tftypes.Value, []*tftypes.AttributePath) {
 	t.Helper()
 	ctx := context.Background()
 
@@ -180,7 +181,12 @@ func importAndPlanChange(t *testing.T, f *fakeKinde, typeName, importID string, 
 		t.Fatal(err)
 	}
 	failOnErrorDiags(t, "PlanResourceChange", planResp.Diagnostics)
-	return planResp.RequiresReplace
+
+	planned, err := planResp.PlannedState.Unmarshal(objType)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return planned, planResp.RequiresReplace
 }
 
 // importAndPlanRename covers the application-specific rename scenario.
@@ -191,10 +197,11 @@ func importAndPlanRename(t *testing.T, seed map[string]any) []*tftypes.Attribute
 	f.applications["app_pre1"] = seed
 	f.mu.Unlock()
 
-	return importAndPlanChange(t, f, "kinde_application", "app_pre1", map[string]tftypes.Value{
+	_, replace := importAndPlanChange(t, f, "kinde_application", "app_pre1", map[string]tftypes.Value{
 		"name": tftypes.NewValue(tftypes.String, "My app renamed"),
 		"type": tftypes.NewValue(tftypes.String, "reg"),
 	})
+	return replace
 }
 
 func TestResourceApplicationImportRenamePlansUpdate(t *testing.T) {

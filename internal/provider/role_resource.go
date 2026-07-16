@@ -35,6 +35,7 @@ func (r *roleResource) Schema(ctx context.Context, req resource.SchemaRequest, r
 	s := resource_role.RoleResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde role. Assign permissions to roles via the Kinde dashboard or API."
 	useStateForUnknown(s.Attributes, "id")
+	useStateForUnknownKeepNull(s.Attributes, "name", "key", "description", "is_default_role")
 	resp.Schema = s
 }
 

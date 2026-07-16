@@ -38,6 +38,9 @@ func TestResourceImportThenUpdatePlansInPlace(t *testing.T) {
 		// config after import, with exactly one updatable attribute changed
 		// from the seeded values
 		config map[string]tftypes.Value
+		// attributes the server derives from other attributes, which may
+		// legitimately plan as "(known after apply)"
+		allowUnknown []string
 	}{
 		{
 			typeName: "kinde_application",
@@ -65,6 +68,7 @@ func TestResourceImportThenUpdatePlansInPlace(t *testing.T) {
 			config: map[string]tftypes.Value{
 				"name": str("Acme renamed"),
 			},
+			allowUnknown: []string{"suspended_on", "color_scheme"},
 		},
 		{
 			typeName: "kinde_role",
@@ -132,9 +136,25 @@ func TestResourceImportThenUpdatePlansInPlace(t *testing.T) {
 			tc.seed(f)
 			f.mu.Unlock()
 
-			replace := importAndPlanChange(t, f, tc.typeName, tc.importID, tc.config)
+			planned, replace := importAndPlanChange(t, f, tc.typeName, tc.importID, tc.config)
 			if len(replace) > 0 {
 				t.Fatalf("changing an updatable attribute of an imported %s must plan an in-place update, got RequiresReplace: %v", tc.typeName, replace)
+			}
+
+			// The plan must also be quiet: attributes the user did not touch
+			// must not churn to "(known after apply)".
+			allowed := map[string]bool{}
+			for _, name := range tc.allowUnknown {
+				allowed[name] = true
+			}
+			var plannedVals map[string]tftypes.Value
+			if err := planned.As(&plannedVals); err != nil {
+				t.Fatal(err)
+			}
+			for name, v := range plannedVals {
+				if !v.IsFullyKnown() && !allowed[name] {
+					t.Errorf("%s: attribute %q planned as unknown (\"known after apply\") on an unrelated change", tc.typeName, name)
+				}
 			}
 		})
 	}

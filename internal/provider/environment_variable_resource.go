@@ -35,6 +35,7 @@ func (r *environmentVariableResource) Schema(ctx context.Context, req resource.S
 	s := resource_environment_variable.EnvironmentVariableResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde environment variable. Variables marked `is_secret` are write-only: Kinde never returns their value, so Terraform keeps the configured value in state."
 	useStateForUnknown(s.Attributes, "id", "created_on")
+	useStateForUnknownKeepNull(s.Attributes, "is_secret")
 	resp.Schema = s
 }
 

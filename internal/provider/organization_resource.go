@@ -35,6 +35,18 @@ func (r *organizationResource) Schema(ctx context.Context, req resource.SchemaRe
 	s := resource_organization.OrganizationResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde organization, including branding and membership settings. The organization is identified by its `code`."
 	useStateForUnknown(s.Attributes, "code", "created_on")
+	// Everything below only changes in response to configuration (or via the
+	// dashboard, which the plan-time refresh picks up). suspended_on and
+	// color_scheme are deliberately absent: the server derives them from
+	// is_suspended and theme_code, so they may genuinely change during an
+	// apply and must stay "(known after apply)".
+	useStateForUnknownKeepNull(s.Attributes,
+		"handle", "external_id", "is_auto_membership_enabled", "is_suspended",
+		"background_color", "background_color_dark", "button_color", "button_color_dark",
+		"button_text_color", "button_text_color_dark", "link_color", "link_color_dark",
+		"theme_code", "sender_name", "sender_email", "allowed_domains",
+		"button_border_radius", "card_border_radius", "input_border_radius",
+		"favicon_svg", "favicon_fallback", "logo", "logo_dark", "is_default")
 	resp.Schema = s
 }
 

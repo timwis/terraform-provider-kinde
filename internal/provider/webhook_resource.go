@@ -37,6 +37,7 @@ func (r *webhookResource) Schema(ctx context.Context, req resource.SchemaRequest
 	// The update endpoint does not accept a new endpoint URL.
 	requiresReplace(s.Attributes, "endpoint")
 	useStateForUnknown(s.Attributes, "id")
+	useStateForUnknownKeepNull(s.Attributes, "description")
 	resp.Schema = s
 }
 

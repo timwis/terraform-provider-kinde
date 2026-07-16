@@ -41,6 +41,9 @@ func (r *applicationResource) Schema(ctx context.Context, req resource.SchemaReq
 	// Stop stable computed values from showing as "(known after apply)" on
 	// every update.
 	useStateForUnknown(s.Attributes, "id", "client_id", "client_secret")
+	// These only change in response to configuration, so keep the prior
+	// value (including null) instead of planning "(known after apply)".
+	useStateForUnknownKeepNull(s.Attributes, "login_uri", "homepage_uri", "has_cancel_button")
 
 	resp.Schema = s
 }

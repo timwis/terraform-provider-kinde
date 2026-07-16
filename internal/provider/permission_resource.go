@@ -36,6 +36,7 @@ func (r *permissionResource) Schema(ctx context.Context, req resource.SchemaRequ
 	s := resource_permission.PermissionResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde permission that can be assigned to roles and users."
 	useStateForUnknown(s.Attributes, "id")
+	useStateForUnknownKeepNull(s.Attributes, "name", "key", "description")
 	resp.Schema = s
 }
 
