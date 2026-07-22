@@ -31,6 +31,7 @@ type Organization struct {
 	IsDefault               *bool    `json:"is_default,omitempty"`
 	IsSuspended             *bool    `json:"is_suspended,omitempty"`
 	IsAutoMembershipEnabled *bool    `json:"is_auto_membership_enabled,omitempty"`
+	IsAllowRegistrations    *bool    `json:"is_allow_registrations,omitempty"`
 	AllowedDomains          []string `json:"allowed_domains,omitempty"`
 	BackgroundColor         *Color   `json:"background_color,omitempty"`
 	BackgroundColorDark     *Color   `json:"background_color_dark,omitempty"`

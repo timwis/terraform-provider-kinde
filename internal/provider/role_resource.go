@@ -34,7 +34,6 @@ func (r *roleResource) Metadata(ctx context.Context, req resource.MetadataReques
 func (r *roleResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	s := resource_role.RoleResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde role. Assign permissions to roles via the Kinde dashboard or API."
-	useStateForUnknown(s.Attributes, "id")
 	resp.Schema = s
 }
 

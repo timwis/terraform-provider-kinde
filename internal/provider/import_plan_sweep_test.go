@@ -22,12 +22,12 @@ import (
 
 func str(v string) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
 
-func strList(vs ...string) tftypes.Value {
+func strSet(vs ...string) tftypes.Value {
 	elems := make([]tftypes.Value, len(vs))
 	for i, v := range vs {
 		elems[i] = str(v)
 	}
-	return tftypes.NewValue(tftypes.List{ElementType: tftypes.String}, elems)
+	return tftypes.NewValue(tftypes.Set{ElementType: tftypes.String}, elems)
 }
 
 func TestResourceImportThenUpdatePlansInPlace(t *testing.T) {
@@ -106,7 +106,7 @@ func TestResourceImportThenUpdatePlansInPlace(t *testing.T) {
 			config: map[string]tftypes.Value{
 				"name":        str("Hook renamed"),
 				"endpoint":    str("https://example.com/hook"),
-				"event_types": strList("user.created"),
+				"event_types": strSet("user.created"),
 			},
 		},
 		{
@@ -132,9 +132,28 @@ func TestResourceImportThenUpdatePlansInPlace(t *testing.T) {
 			tc.seed(f)
 			f.mu.Unlock()
 
-			replace := importAndPlanChange(t, f, tc.typeName, tc.importID, tc.config)
-			if len(replace) > 0 {
-				t.Fatalf("changing an updatable attribute of an imported %s must plan an in-place update, got RequiresReplace: %v", tc.typeName, replace)
+			planResp := importAndPlanChange(t, f, tc.typeName, tc.importID, tc.config)
+			if len(planResp.RequiresReplace) > 0 {
+				t.Fatalf("changing an updatable attribute of an imported %s must plan an in-place update, got RequiresReplace: %v", tc.typeName, planResp.RequiresReplace)
+			}
+
+			// The plan must not degrade untouched attributes to
+			// "(known after apply)": the server does not change them on its
+			// own, so the state value (even a null one) must be kept.
+			srv := planProtoServer(t, f.URL)
+			objType, _ := resourceSchema(t, srv, tc.typeName)
+			planned, err := planResp.PlannedState.Unmarshal(objType)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var plannedAttrs map[string]tftypes.Value
+			if err := planned.As(&plannedAttrs); err != nil {
+				t.Fatal(err)
+			}
+			for name, v := range plannedAttrs {
+				if !v.IsFullyKnown() {
+					t.Errorf("%s: attribute %q is planned as unknown; the state value should have been kept", tc.typeName, name)
+				}
 			}
 		})
 	}

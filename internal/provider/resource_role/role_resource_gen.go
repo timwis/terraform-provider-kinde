@@ -4,7 +4,10 @@ package resource_role
 
 import (
 	"context"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -22,29 +25,44 @@ func RoleResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The role's description.",
 				MarkdownDescription: "The role's description.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The identifier for the role.",
 				MarkdownDescription: "The identifier for the role.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"is_default_role": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Set role as default for new users.",
 				MarkdownDescription: "Set role as default for new users.",
+				PlanModifiers: []planmodifier.Bool{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"key": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The role identifier to use in code.",
 				MarkdownDescription: "The role identifier to use in code.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"name": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The role's name.",
 				MarkdownDescription: "The role's name.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 		},
 	}

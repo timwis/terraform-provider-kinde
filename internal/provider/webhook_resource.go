@@ -34,9 +34,6 @@ func (r *webhookResource) Metadata(ctx context.Context, req resource.MetadataReq
 func (r *webhookResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	s := resource_webhook.WebhookResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde webhook subscription. The endpoint URL cannot be changed after creation."
-	// The update endpoint does not accept a new endpoint URL.
-	requiresReplace(s.Attributes, "endpoint")
-	useStateForUnknown(s.Attributes, "id")
 	resp.Schema = s
 }
 
@@ -51,7 +48,7 @@ func (r *webhookResource) Create(ctx context.Context, req resource.CreateRequest
 		return
 	}
 
-	eventTypes, diags := stringsFromList(ctx, plan.EventTypes)
+	eventTypes, diags := stringsFromSet(ctx, plan.EventTypes)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -102,7 +99,7 @@ func (r *webhookResource) Update(ctx context.Context, req resource.UpdateRequest
 		return
 	}
 
-	eventTypes, diags := stringsFromList(ctx, plan.EventTypes)
+	eventTypes, diags := stringsFromSet(ctx, plan.EventTypes)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -157,7 +154,7 @@ func (r *webhookResource) readIntoModel(ctx context.Context, id string, prior *r
 		m.Description = types.StringNull()
 	}
 
-	eventTypes, diags := listFromStrings(ctx, hook.EventTypes)
+	eventTypes, diags := setFromStrings(ctx, hook.EventTypes)
 	if diags.HasError() {
 		return nil, errors.New(diagsError(diags))
 	}

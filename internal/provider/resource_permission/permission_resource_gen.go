@@ -4,7 +4,10 @@ package resource_permission
 
 import (
 	"context"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -17,23 +20,35 @@ func PermissionResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The permission's description.",
 				MarkdownDescription: "The permission's description.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The unique identifier of the resource.",
 				MarkdownDescription: "The unique identifier of the resource.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"key": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The permission identifier to use in code.",
 				MarkdownDescription: "The permission identifier to use in code.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"name": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The permission's name.",
 				MarkdownDescription: "The permission's name.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 		},
 	}

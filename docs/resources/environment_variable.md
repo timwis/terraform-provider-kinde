@@ -32,7 +32,7 @@ resource "kinde_environment_variable" "api_key" {
 ### Required
 
 - `key` (String) The name of the environment variable (max 128 characters).
-- `value` (String) The value of the new environment variable (max 2048 characters).
+- `value` (String, Sensitive) The value of the new environment variable (max 2048 characters).
 
 ### Optional
 

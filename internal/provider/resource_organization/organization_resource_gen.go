@@ -4,7 +4,10 @@ package resource_organization
 
 import (
 	"context"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -18,133 +21,205 @@ func OrganizationResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "Domains allowed for self-sign up to this environment.  Empty array means no restrictions.",
 				MarkdownDescription: "Domains allowed for self-sign up to this environment.  Empty array means no restrictions.",
+				PlanModifiers: []planmodifier.List{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"background_color": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - background color.",
 				MarkdownDescription: "The organization's brand settings - background color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"background_color_dark": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - dark mode background color.",
 				MarkdownDescription: "The organization's brand settings - dark mode background color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"button_border_radius": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "The border radius for buttons. Value is px, Kinde transforms to rem for rendering",
 				MarkdownDescription: "The border radius for buttons. Value is px, Kinde transforms to rem for rendering",
+				PlanModifiers: []planmodifier.Int64{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"button_color": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - button color.",
 				MarkdownDescription: "The organization's brand settings - button color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"button_color_dark": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - dark mode button color.",
 				MarkdownDescription: "The organization's brand settings - dark mode button color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"button_text_color": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - button text color.",
 				MarkdownDescription: "The organization's brand settings - button text color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"button_text_color_dark": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - dark mode button text color.",
 				MarkdownDescription: "The organization's brand settings - dark mode button text color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"card_border_radius": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "The border radius for cards. Value is px, Kinde transforms to rem for rendering",
 				MarkdownDescription: "The border radius for cards. Value is px, Kinde transforms to rem for rendering",
+				PlanModifiers: []planmodifier.Int64{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"code": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The unique identifier for the organization.",
 				MarkdownDescription: "The unique identifier for the organization.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"color_scheme": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The color scheme for the environment used for meta tags based on the theme code",
 				MarkdownDescription: "The color scheme for the environment used for meta tags based on the theme code",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknownUnless("theme_code"),
+				},
 			},
 			"created_on": schema.StringAttribute{
 				Computed:            true,
 				Description:         "Date of organization creation in ISO 8601 format.",
 				MarkdownDescription: "Date of organization creation in ISO 8601 format.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"external_id": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's external identifier - commonly used when migrating from or mapping to other systems.",
 				MarkdownDescription: "The organization's external identifier - commonly used when migrating from or mapping to other systems.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"favicon_fallback": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The favicon URL to be used as a fallback in browsers that don't support SVG, add a PNG",
 				MarkdownDescription: "The favicon URL to be used as a fallback in browsers that don't support SVG, add a PNG",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"favicon_svg": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The organization's SVG favicon URL. Optimal format for most browsers",
 				MarkdownDescription: "The organization's SVG favicon URL. Optimal format for most browsers",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"handle": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "A unique handle for the organization - can be used for dynamic callback urls.",
 				MarkdownDescription: "A unique handle for the organization - can be used for dynamic callback urls.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"input_border_radius": schema.Int64Attribute{
 				Computed:            true,
 				Description:         "The border radius for inputs. Value is px, Kinde transforms to rem for rendering",
 				MarkdownDescription: "The border radius for inputs. Value is px, Kinde transforms to rem for rendering",
+				PlanModifiers: []planmodifier.Int64{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"is_auto_membership_enabled": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "If users become members of this organization when the org code is supplied during authentication.",
 				MarkdownDescription: "If users become members of this organization when the org code is supplied during authentication.",
+				PlanModifiers: []planmodifier.Bool{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"is_default": schema.BoolAttribute{
 				Computed:            true,
 				Description:         "Whether the organization is the default organization.",
 				MarkdownDescription: "Whether the organization is the default organization.",
+				PlanModifiers: []planmodifier.Bool{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"is_suspended": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Whether the organization is currently suspended or not.",
 				MarkdownDescription: "Whether the organization is currently suspended or not.",
+				PlanModifiers: []planmodifier.Bool{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"link_color": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - link color.",
 				MarkdownDescription: "The organization's brand settings - link color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"link_color_dark": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - dark mode link color.",
 				MarkdownDescription: "The organization's brand settings - dark mode link color.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"logo": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The organization's logo URL.",
 				MarkdownDescription: "The organization's logo URL.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"logo_dark": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The organization's logo URL to be used for dark themes.",
 				MarkdownDescription: "The organization's logo URL to be used for dark themes.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -156,23 +231,35 @@ func OrganizationResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The email address that will be used in emails. Requires custom SMTP to be set up.",
 				MarkdownDescription: "The email address that will be used in emails. Requires custom SMTP to be set up.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"sender_name": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The name of the organization that will be used in emails",
 				MarkdownDescription: "The name of the organization that will be used in emails",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"suspended_on": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The date the organization was suspended in ISO 8601 format. Null if not suspended.",
 				MarkdownDescription: "The date the organization was suspended in ISO 8601 format. Null if not suspended.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknownUnless("is_suspended"),
+				},
 			},
 			"theme_code": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The organization's brand settings - theme/mode 'light' | 'dark' | 'user_preference'.",
 				MarkdownDescription: "The organization's brand settings - theme/mode 'light' | 'dark' | 'user_preference'.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 		},
 	}

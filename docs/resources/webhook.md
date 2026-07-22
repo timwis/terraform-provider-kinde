@@ -32,7 +32,7 @@ resource "kinde_webhook" "user_events" {
 ### Required
 
 - `endpoint` (String) The webhook endpoint url
-- `event_types` (List of String) Array of event type keys
+- `event_types` (Set of String) Array of event type keys
 - `name` (String) The webhook name
 
 ### Optional

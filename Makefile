@@ -16,17 +16,20 @@ test:
 testacc:
 	TF_ACC=1 go test -v -cover -timeout 30m ./internal/provider/
 
+# The HashiCorp code generation tools are tech preview and no longer see
+# releases, so pin the exact versions this project was generated with.
+TFPLUGINGEN_OPENAPI   = github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@v0.3.0
+TFPLUGINGEN_FRAMEWORK = github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@v0.4.1
+
 # Regenerate the provider code spec from the OpenAPI spec and the framework
-# schema code from the provider code spec. Requires:
-#   go install github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@latest
-#   go install github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@latest
+# schema code from the provider code spec.
 generate-spec:
-	tfplugingen-openapi generate \
+	go run $(TFPLUGINGEN_OPENAPI) generate \
 		--config generator_config.yml \
 		--output provider_code_spec.json \
 		openapi/kinde-mgmt-api-specs.yaml
 	go run ./tools/specflatten -input provider_code_spec.json -output provider_code_spec.json
-	tfplugingen-framework generate all \
+	go run $(TFPLUGINGEN_FRAMEWORK) generate all \
 		--input provider_code_spec.json \
 		--output internal/provider
 

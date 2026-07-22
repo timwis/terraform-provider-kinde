@@ -21,8 +21,11 @@ const inputSpec = `{
               "computed_optional_required": "computed",
               "attributes": [
                 {"name": "id", "string": {"computed_optional_required": "computed"}},
+                {"name": "client_id", "string": {"computed_optional_required": "computed"}},
                 {"name": "client_secret", "string": {"computed_optional_required": "computed"}},
                 {"name": "login_uri", "string": {"computed_optional_required": "computed"}},
+                {"name": "homepage_uri", "string": {"computed_optional_required": "computed"}},
+                {"name": "has_cancel_button", "bool": {"computed_optional_required": "computed"}},
                 {"name": "name", "string": {"computed_optional_required": "computed"}}
               ]
             }
@@ -35,7 +38,9 @@ const inputSpec = `{
       "name": "permission",
       "schema": {
         "attributes": [
-          {"name": "key", "string": {"computed_optional_required": "computed_optional"}}
+          {"name": "name", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "key", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "description", "string": {"computed_optional_required": "computed_optional"}}
         ]
       }
     },
@@ -47,7 +52,33 @@ const inputSpec = `{
           {"name": "code", "string": {"computed_optional_required": "computed", "description": "Response code."}},
           {"name": "message", "string": {"computed_optional_required": "computed"}},
           {"name": "organization", "single_nested": {"computed_optional_required": "computed", "attributes": []}},
-          {"name": "is_suspended", "bool": {"computed_optional_required": "computed"}}
+          {"name": "is_suspended", "bool": {"computed_optional_required": "computed"}},
+          {"name": "created_on", "string": {"computed_optional_required": "computed"}},
+          {"name": "handle", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "external_id", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "is_default", "bool": {"computed_optional_required": "computed"}},
+          {"name": "is_auto_membership_enabled", "bool": {"computed_optional_required": "computed_optional"}},
+          {"name": "allowed_domains", "list": {"computed_optional_required": "computed", "element_type": {"string": {}}}},
+          {"name": "background_color", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "background_color_dark", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "button_color", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "button_color_dark", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "button_text_color", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "button_text_color_dark", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "link_color", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "link_color_dark", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "theme_code", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "color_scheme", "string": {"computed_optional_required": "computed"}},
+          {"name": "button_border_radius", "int64": {"computed_optional_required": "computed"}},
+          {"name": "card_border_radius", "int64": {"computed_optional_required": "computed"}},
+          {"name": "input_border_radius", "int64": {"computed_optional_required": "computed"}},
+          {"name": "favicon_svg", "string": {"computed_optional_required": "computed"}},
+          {"name": "favicon_fallback", "string": {"computed_optional_required": "computed"}},
+          {"name": "logo", "string": {"computed_optional_required": "computed"}},
+          {"name": "logo_dark", "string": {"computed_optional_required": "computed"}},
+          {"name": "sender_name", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "sender_email", "string": {"computed_optional_required": "computed_optional"}},
+          {"name": "suspended_on", "string": {"computed_optional_required": "computed"}}
         ]
       }
     }
@@ -246,5 +277,73 @@ func TestUnknownResourcesPassThrough(t *testing.T) {
 	m := attrs(t, findNamed(t, spec, "resources", "mystery"))
 	if _, exists := m["x"]; !exists {
 		t.Error("unknown resource attributes should pass through untouched")
+	}
+}
+
+// planModifierDefs returns the schema_definition strings of an attribute's
+// plan modifiers.
+func planModifierDefs(t *testing.T, attr map[string]any) []string {
+	t.Helper()
+	_, body := testAttrType(attr)
+	raw, _ := body["plan_modifiers"].([]any)
+	var defs []string
+	for _, item := range raw {
+		mod := item.(map[string]any)
+		custom := mod["custom"].(map[string]any)
+		defs = append(defs, custom["schema_definition"].(string))
+	}
+	return defs
+}
+
+func TestPlanModifiersInjected(t *testing.T) {
+	spec := transformed(t)
+
+	app := attrs(t, findNamed(t, spec, "resources", "application"))
+	if got := planModifierDefs(t, app["type"]); len(got) != 1 || got[0] != "stringplanmodifier.RequiresReplace()" {
+		t.Errorf("'type' should get RequiresReplace, got %v", got)
+	}
+	if got := planModifierDefs(t, app["client_secret"]); len(got) != 1 || got[0] != "stringplanmodifier.UseStateForUnknown()" {
+		t.Errorf("'client_secret' should get UseStateForUnknown, got %v", got)
+	}
+	if got := planModifierDefs(t, app["has_cancel_button"]); len(got) != 1 || got[0] != "planmodifiers.KeepStateForUnknown()" {
+		t.Errorf("'has_cancel_button' should get KeepStateForUnknown, got %v", got)
+	}
+
+	org := attrs(t, findNamed(t, spec, "resources", "organization"))
+	if got := planModifierDefs(t, org["color_scheme"]); len(got) != 1 || got[0] != `planmodifiers.KeepStateForUnknownUnless("theme_code")` {
+		t.Errorf("'color_scheme' should get KeepStateForUnknownUnless(theme_code), got %v", got)
+	}
+	// The modifier package must follow the attribute type.
+	if got := planModifierDefs(t, org["button_border_radius"]); len(got) != 1 || got[0] != "planmodifiers.KeepStateForUnknown()" {
+		t.Errorf("'button_border_radius' should get KeepStateForUnknown, got %v", got)
+	}
+}
+
+// Transforming the tool's own output must be a no-op: the Makefile writes the
+// transformed spec back to the same file, and modifiers must not duplicate.
+func TestTransformIsIdempotent(t *testing.T) {
+	once, err := Transform([]byte(inputSpec))
+	if err != nil {
+		t.Fatalf("first Transform: %v", err)
+	}
+	twice, err := Transform(once)
+	if err != nil {
+		t.Fatalf("second Transform: %v", err)
+	}
+	if string(once) != string(twice) {
+		t.Error("Transform is not idempotent over its own output")
+	}
+}
+
+// A rule naming an attribute that does not exist must fail the build, so a
+// Kinde API change that drops or renames an attribute is caught at
+// generation time.
+func TestUnmatchedRuleTargetFails(t *testing.T) {
+	attrList := []any{
+		map[string]any{"name": "present", "string": map[string]any{"computed_optional_required": "computed"}},
+	}
+	_, err := apply(attrList, rules{keepState: []string{"missing_attribute"}}, false)
+	if err == nil {
+		t.Fatal("apply should fail when a rule references a missing attribute")
 	}
 }

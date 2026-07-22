@@ -28,6 +28,26 @@ func listFromStrings(ctx context.Context, s []string) (types.List, diag.Diagnost
 	return types.ListValueFrom(ctx, types.StringType, s)
 }
 
+// stringsFromSet converts a framework set of strings into a Go slice. Null
+// and unknown sets yield a nil slice.
+func stringsFromSet(ctx context.Context, s types.Set) ([]string, diag.Diagnostics) {
+	if s.IsNull() || s.IsUnknown() {
+		return nil, nil
+	}
+	var out []string
+	diags := s.ElementsAs(ctx, &out, false)
+	return out, diags
+}
+
+// setFromStrings converts a Go slice into a framework set of strings. A nil
+// slice yields a null set.
+func setFromStrings(ctx context.Context, s []string) (types.Set, diag.Diagnostics) {
+	if s == nil {
+		return types.SetNull(types.StringType), nil
+	}
+	return types.SetValueFrom(ctx, types.StringType, s)
+}
+
 // strPtr returns a pointer to the string value, or nil when the value is
 // null or unknown. Unlike ValueStringPointer, unknown values (typical for
 // optional+computed attributes with no configuration) become nil so they are

@@ -5,8 +5,11 @@ package resource_application
 import (
 	"context"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -18,34 +21,52 @@ func ApplicationResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The application's client ID.",
 				MarkdownDescription: "The application's client ID.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"client_secret": schema.StringAttribute{
 				Computed:            true,
 				Sensitive:           true,
 				Description:         "The application's client secret.",
 				MarkdownDescription: "The application's client secret.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"has_cancel_button": schema.BoolAttribute{
 				Computed:            true,
 				Description:         "Whether the application has a cancel button to allow users to exit the auth flow [Beta].",
 				MarkdownDescription: "Whether the application has a cancel button to allow users to exit the auth flow [Beta].",
+				PlanModifiers: []planmodifier.Bool{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"homepage_uri": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The homepage link to your application.",
 				MarkdownDescription: "The homepage link to your application.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The identifier for the application.",
 				MarkdownDescription: "The identifier for the application.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"login_uri": schema.StringAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "The default login route for resolving session issues.",
 				MarkdownDescription: "The default login route for resolving session issues.",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -56,11 +77,17 @@ func ApplicationResourceSchema(ctx context.Context) schema.Schema {
 				Optional:            true,
 				Description:         "Scope an M2M application to an org (Plus plan required).",
 				MarkdownDescription: "Scope an M2M application to an org (Plus plan required).",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
 			},
 			"type": schema.StringAttribute{
 				Required:            true,
 				Description:         "The application's type. Use `reg` for regular server rendered applications, `spa` for single-page applications, `m2m` for machine-to-machine applications, and `device` for devices and IoT.",
 				MarkdownDescription: "The application's type. Use `reg` for regular server rendered applications, `spa` for single-page applications, `m2m` for machine-to-machine applications, and `device` for devices and IoT.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
 				Validators: []validator.String{
 					stringvalidator.OneOf(
 						"reg",

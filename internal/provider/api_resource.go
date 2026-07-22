@@ -34,12 +34,6 @@ func (r *apiResource) Metadata(ctx context.Context, req resource.MetadataRequest
 func (r *apiResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	s := resource_api.ApiResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde API (resource server) that your applications can request access to. Changing any attribute forces a new API to be registered."
-
-	// The API has no update endpoint, so every configurable change forces
-	// replacement.
-	requiresReplace(s.Attributes, "name", "audience")
-	useStateForUnknown(s.Attributes, "id", "is_management_api")
-
 	resp.Schema = s
 }
 

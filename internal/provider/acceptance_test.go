@@ -289,14 +289,18 @@ func TestAccWebhookResource(t *testing.T) {
 resource "kinde_webhook" "test" {
   name        = "My hook"
   endpoint    = "https://example.com/hook"
-  event_types = ["user.created", "user.updated"]
+  event_types = ["user.updated", "user.deleted", "user.created"]
 }
 `,
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue("kinde_webhook.test", tfjsonpath.New("endpoint"), knownvalue.StringExact("https://example.com/hook")),
+					// Deliberately configured in non-alphabetical order: the
+					// API returns event types sorted, so they are modelled
+					// as a set.
 					statecheck.ExpectKnownValue("kinde_webhook.test", tfjsonpath.New("event_types"),
-						knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.SetExact([]knownvalue.Check{
 							knownvalue.StringExact("user.created"),
+							knownvalue.StringExact("user.deleted"),
 							knownvalue.StringExact("user.updated"),
 						})),
 				},

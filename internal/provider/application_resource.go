@@ -35,13 +35,6 @@ func (r *applicationResource) Metadata(ctx context.Context, req resource.Metadat
 func (r *applicationResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	s := resource_application.ApplicationResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde application (client). The `client_id` and `client_secret` are exported for use in your app's configuration."
-
-	// The API has no way to change these after creation.
-	requiresReplace(s.Attributes, "type", "org_code")
-	// Stop stable computed values from showing as "(known after apply)" on
-	// every update.
-	useStateForUnknown(s.Attributes, "id", "client_id", "client_secret")
-
 	resp.Schema = s
 }
 
@@ -77,6 +70,14 @@ func (r *applicationResource) Create(ctx context.Context, req resource.CreateReq
 		if err != nil {
 			resp.Diagnostics.AddError("Unable to set application URIs",
 				fmt.Sprintf("Application %s was created but updating its URIs failed: %s", created.ID, err))
+			// Record the half-configured application in state so Terraform
+			// tracks it (tainted) instead of leaking it outside of state.
+			if state, rerr := r.readIntoModel(ctx, created.ID, &plan); rerr == nil {
+				if created.ClientSecret != nil {
+					state.ClientSecret = types.StringPointerValue(created.ClientSecret)
+				}
+				resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
+			}
 			return
 		}
 	}
@@ -174,8 +175,8 @@ func (r *applicationResource) readIntoModel(ctx context.Context, id string, prio
 	m.LoginUri = types.StringPointerValue(app.LoginURI)
 	m.HomepageUri = types.StringPointerValue(app.HomepageURI)
 	m.HasCancelButton = types.BoolPointerValue(app.HasCancelButton)
-	// The get response truncates the client secret, so keep the value
-	// captured at create time when we have one.
+	// Prefer the secret captured at create time; fall back to the value the
+	// read endpoint returns (e.g. on import).
 	if prior.ClientSecret.IsNull() || prior.ClientSecret.IsUnknown() {
 		m.ClientSecret = types.StringPointerValue(app.ClientSecret)
 	}

@@ -86,23 +86,30 @@ Much of the provider is generated from Kinde's OpenAPI spec
    sources.
 2. [`tfplugingen-openapi`](https://github.com/hashicorp/terraform-plugin-codegen-openapi)
    converts the OpenAPI spec into `provider_code_spec.json`.
-3. `tools/specflatten` post-processes the spec: Kinde wraps entity responses
-   in `{code, message, <entity>}` envelopes, which the tool flattens; it also
-   marks secrets as sensitive and fixes up computed/optional semantics.
+3. `tools/specflatten` post-processes the spec with declarative per-resource
+   rules: Kinde wraps entity responses in `{code, message, <entity>}`
+   envelopes, which the tool flattens; it also marks secrets as sensitive,
+   fixes up computed/optional semantics, converts unordered lists to sets,
+   and attaches plan modifiers (`RequiresReplace`, `UseStateForUnknown`, and
+   the custom `KeepStateForUnknown` from `internal/planmodifiers`, which
+   stops server-stable attributes from planning as "known after apply" on
+   every update). Rules that name a missing attribute fail the build, so an
+   upstream API change cannot silently drop behaviour.
 4. [`tfplugingen-framework`](https://github.com/hashicorp/terraform-plugin-codegen-framework)
    generates the schema code under `internal/provider/resource_*` and
    `internal/provider/datasource_*`.
 
-Regenerate everything with:
+Regenerate everything with `make generate-spec`. The HashiCorp generators are
+tech preview and no longer see releases, so the Makefile pins the exact
+versions the project was generated with and runs them via `go run`.
 
-```sh
-go install github.com/hashicorp/terraform-plugin-codegen-openapi/cmd/tfplugingen-openapi@latest
-go install github.com/hashicorp/terraform-plugin-codegen-framework/cmd/tfplugingen-framework@latest
-make generate-spec
-```
+To change schema behaviour (mark an attribute sensitive, force replacement,
+adjust plan-time semantics), edit the rules in `tools/specflatten/main.go`
+and run `make generate-spec` — do not edit the generated files by hand.
 
 The hand-written parts are the API client (`internal/client`, developed
-test-first against `httptest` fakes) and the resource CRUD implementations
+test-first against `httptest` fakes), the custom plan modifiers
+(`internal/planmodifiers`), and the resource CRUD implementations
 (`internal/provider/*_resource.go`), which were driven by acceptance tests
 running real `terraform` plan/apply cycles against a stateful in-memory fake
 of the Kinde API (`internal/provider/acctest_server_test.go`).

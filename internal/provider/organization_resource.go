@@ -34,7 +34,6 @@ func (r *organizationResource) Metadata(ctx context.Context, req resource.Metada
 func (r *organizationResource) Schema(ctx context.Context, req resource.SchemaRequest, resp *resource.SchemaResponse) {
 	s := resource_organization.OrganizationResourceSchema(ctx)
 	s.MarkdownDescription = "Manages a Kinde organization, including branding and membership settings. The organization is identified by its `code`."
-	useStateForUnknown(s.Attributes, "code", "created_on")
 	resp.Schema = s
 }
 
@@ -86,6 +85,11 @@ func (r *organizationResource) Create(ctx context.Context, req resource.CreateRe
 		if err != nil {
 			resp.Diagnostics.AddError("Unable to apply organization settings",
 				"Organization "+code+" was created but a follow-up update failed: "+err.Error())
+			// Record the half-configured organization in state so Terraform
+			// tracks it (tainted) instead of leaking it outside of state.
+			if state, rerr := r.readIntoModel(ctx, code, &plan); rerr == nil {
+				resp.Diagnostics.Append(resp.State.Set(ctx, state)...)
+			}
 			return
 		}
 	}

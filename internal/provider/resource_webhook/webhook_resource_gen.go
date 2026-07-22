@@ -4,7 +4,10 @@ package resource_webhook
 
 import (
 	"context"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -17,13 +20,19 @@ func WebhookResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The webhook description",
 				MarkdownDescription: "The webhook description",
+				PlanModifiers: []planmodifier.String{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"endpoint": schema.StringAttribute{
 				Required:            true,
 				Description:         "The webhook endpoint url",
 				MarkdownDescription: "The webhook endpoint url",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.RequiresReplace(),
+				},
 			},
-			"event_types": schema.ListAttribute{
+			"event_types": schema.SetAttribute{
 				ElementType:         types.StringType,
 				Required:            true,
 				Description:         "Array of event type keys",
@@ -31,6 +40,9 @@ func WebhookResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"id": schema.StringAttribute{
 				Computed: true,
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"name": schema.StringAttribute{
 				Required:            true,
@@ -44,7 +56,7 @@ func WebhookResourceSchema(ctx context.Context) schema.Schema {
 type WebhookModel struct {
 	Description types.String `tfsdk:"description"`
 	Endpoint    types.String `tfsdk:"endpoint"`
-	EventTypes  types.List   `tfsdk:"event_types"`
+	EventTypes  types.Set    `tfsdk:"event_types"`
 	Id          types.String `tfsdk:"id"`
 	Name        types.String `tfsdk:"name"`
 }

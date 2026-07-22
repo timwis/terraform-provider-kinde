@@ -76,7 +76,7 @@ func (d *organizationDataSource) Read(ctx context.Context, req datasource.ReadRe
 	state.IsDefault = types.BoolPointerValue(org.IsDefault)
 	state.IsSuspended = types.BoolPointerValue(org.IsSuspended)
 	state.IsAutoMembershipEnabled = types.BoolPointerValue(org.IsAutoMembershipEnabled)
-	state.IsAllowRegistrations = types.BoolNull()
+	state.IsAllowRegistrations = types.BoolPointerValue(org.IsAllowRegistrations)
 	state.ThemeCode = types.StringPointerValue(org.ThemeCode)
 	state.ColorScheme = types.StringPointerValue(org.ColorScheme)
 	state.ButtonBorderRadius = types.Int64PointerValue(org.ButtonBorderRadius)

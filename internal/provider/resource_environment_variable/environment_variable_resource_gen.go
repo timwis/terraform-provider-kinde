@@ -4,7 +4,10 @@ package resource_environment_variable
 
 import (
 	"context"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
 
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 )
@@ -16,17 +19,26 @@ func EnvironmentVariableResourceSchema(ctx context.Context) schema.Schema {
 				Computed:            true,
 				Description:         "The date the environment variable was created.",
 				MarkdownDescription: "The date the environment variable was created.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"id": schema.StringAttribute{
 				Computed:            true,
 				Description:         "The environment variable's ID.",
 				MarkdownDescription: "The environment variable's ID.",
+				PlanModifiers: []planmodifier.String{
+					stringplanmodifier.UseStateForUnknown(),
+				},
 			},
 			"is_secret": schema.BoolAttribute{
 				Optional:            true,
 				Computed:            true,
 				Description:         "Whether the environment variable is sensitive. Secrets are not-readable by you or your team after creation.",
 				MarkdownDescription: "Whether the environment variable is sensitive. Secrets are not-readable by you or your team after creation.",
+				PlanModifiers: []planmodifier.Bool{
+					planmodifiers.KeepStateForUnknown(),
+				},
 			},
 			"key": schema.StringAttribute{
 				Required:            true,
@@ -35,6 +47,7 @@ func EnvironmentVariableResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"value": schema.StringAttribute{
 				Required:            true,
+				Sensitive:           true,
 				Description:         "The value of the new environment variable (max 2048 characters).",
 				MarkdownDescription: "The value of the new environment variable (max 2048 characters).",
 			},

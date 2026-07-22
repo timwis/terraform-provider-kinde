@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"sort"
 	"sync"
 	"testing"
 )
@@ -77,12 +78,8 @@ func newFakeKinde(t *testing.T) *fakeKinde {
 			writeNotFound(w)
 			return
 		}
-		// Kinde truncates the secret on read.
-		clone := cloneMap(app)
-		if s, ok := clone["client_secret"].(string); ok && len(s) > 4 {
-			clone["client_secret"] = s[:4] + "****"
-		}
-		writeJSON(w, 200, map[string]any{"code": "OK", "message": "Success", "application": clone})
+		// The live API returns the full client secret on read.
+		writeJSON(w, 200, map[string]any{"code": "OK", "message": "Success", "application": cloneMap(app)})
 	})
 	mux.HandleFunc("PATCH /api/v1/applications/{id}", func(w http.ResponseWriter, r *http.Request) {
 		body := readJSON(r)
@@ -156,7 +153,8 @@ func newFakeKinde(t *testing.T) *fakeKinde {
 		code := f.nextID("org")
 		org := map[string]any{
 			"code": code, "is_default": false, "is_suspended": false,
-			"created_on": "2024-01-01T00:00:00Z",
+			"is_allow_registrations": true,
+			"created_on":             "2024-01-01T00:00:00Z",
 		}
 		mergeInto(org, body,
 			"name", "handle", "external_id", "is_auto_membership_enabled",
@@ -321,6 +319,7 @@ func newFakeKinde(t *testing.T) *fakeKinde {
 		id := f.nextID("wh")
 		hook := map[string]any{"id": id, "created_on": "2024-01-01T00:00:00Z"}
 		mergeInto(hook, body, "name", "endpoint", "description", "event_types")
+		sortEventTypes(hook)
 		f.webhooks[id] = hook
 		writeJSON(w, 200, map[string]any{"code": "OK", "message": "Success", "webhook": map[string]any{
 			"id": id, "endpoint": body["endpoint"],
@@ -345,6 +344,7 @@ func newFakeKinde(t *testing.T) *fakeKinde {
 			return
 		}
 		mergeInto(hook, body, "name", "description", "event_types")
+		sortEventTypes(hook)
 		writeJSON(w, 200, map[string]any{"code": "OK", "message": "Success", "webhook": map[string]any{"id": hook["id"]}})
 	})
 	mux.HandleFunc("DELETE /api/v1/webhooks/{id}", func(w http.ResponseWriter, r *http.Request) {
@@ -467,4 +467,18 @@ func mergeInto(dst, src map[string]any, keys ...string) {
 			dst[k] = v
 		}
 	}
+}
+
+// sortEventTypes mimics the live API, which returns webhook event types
+// sorted alphabetically regardless of the order they were sent in.
+func sortEventTypes(hook map[string]any) {
+	list, ok := hook["event_types"].([]any)
+	if !ok {
+		return
+	}
+	sort.Slice(list, func(i, j int) bool {
+		a, _ := list[i].(string)
+		b, _ := list[j].(string)
+		return a < b
+	})
 }

@@ -631,27 +631,75 @@
 						"name": "audience",
 						"string": {
 							"computed_optional_required": "required",
-							"description": "A unique identifier for the API - commonly the URL. This value will be used as the `audience` parameter in authorization claims. (1-64 characters)"
+							"description": "A unique identifier for the API - commonly the URL. This value will be used as the `audience` parameter in authorization claims. (1-64 characters)",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.RequiresReplace()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "name",
 						"string": {
 							"computed_optional_required": "required",
-							"description": "The name of the API. (1-64 characters)."
+							"description": "The name of the API. (1-64 characters).",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.RequiresReplace()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "id",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The API's ID."
+							"description": "The API's ID.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"bool": {
 							"computed_optional_required": "computed",
-							"description": "Whether or not it is the Kinde management API."
+							"description": "Whether or not it is the Kinde management API.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+											}
+										],
+										"schema_definition": "boolplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "is_management_api"
 					}
@@ -673,7 +721,19 @@
 						"name": "org_code",
 						"string": {
 							"computed_optional_required": "optional",
-							"description": "Scope an M2M application to an org (Plus plan required)."
+							"description": "Scope an M2M application to an org (Plus plan required).",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.RequiresReplace()"
+									}
+								}
+							]
 						}
 					},
 					{
@@ -681,6 +741,18 @@
 						"string": {
 							"computed_optional_required": "required",
 							"description": "The application's type. Use `reg` for regular server rendered applications, `spa` for single-page applications, `m2m` for machine-to-machine applications, and `device` for devices and IoT.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.RequiresReplace()"
+									}
+								}
+							],
 							"validators": [
 								{
 									"custom": {
@@ -699,14 +771,38 @@
 						"name": "id",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The identifier for the application."
+							"description": "The identifier for the application.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "client_id",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The application's client ID."
+							"description": "The application's client ID.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
@@ -714,13 +810,37 @@
 						"string": {
 							"computed_optional_required": "computed",
 							"description": "The application's client secret.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							],
 							"sensitive": true
 						}
 					},
 					{
 						"bool": {
 							"computed_optional_required": "computed",
-							"description": "Whether the application has a cancel button to allow users to exit the auth flow [Beta]."
+							"description": "Whether the application has a cancel button to allow users to exit the auth flow [Beta].",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "has_cancel_button"
 					},
@@ -728,14 +848,38 @@
 						"name": "homepage_uri",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The homepage link to your application."
+							"description": "The homepage link to your application.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "login_uri",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The default login route for resolving session issues."
+							"description": "The default login route for resolving session issues.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					}
 				]
@@ -748,7 +892,19 @@
 					{
 						"bool": {
 							"computed_optional_required": "computed_optional",
-							"description": "Whether the environment variable is sensitive. Secrets are not-readable by you or your team after creation."
+							"description": "Whether the environment variable is sensitive. Secrets are not-readable by you or your team after creation.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "is_secret"
 					},
@@ -763,21 +919,46 @@
 						"name": "value",
 						"string": {
 							"computed_optional_required": "required",
-							"description": "The value of the new environment variable (max 2048 characters)."
+							"description": "The value of the new environment variable (max 2048 characters).",
+							"sensitive": true
 						}
 					},
 					{
 						"name": "id",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The environment variable's ID."
+							"description": "The environment variable's ID.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "created_on",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The date the environment variable was created."
+							"description": "The date the environment variable was created.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					}
 				]
@@ -791,62 +972,170 @@
 						"name": "background_color",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - background color."
+							"description": "The organization's brand settings - background color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "background_color_dark",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - dark mode background color."
+							"description": "The organization's brand settings - dark mode background color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "button_color",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - button color."
+							"description": "The organization's brand settings - button color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "button_color_dark",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - dark mode button color."
+							"description": "The organization's brand settings - dark mode button color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "button_text_color",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - button text color."
+							"description": "The organization's brand settings - button text color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "button_text_color_dark",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - dark mode button text color."
+							"description": "The organization's brand settings - dark mode button text color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "external_id",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's external identifier - commonly used when migrating from or mapping to other systems."
+							"description": "The organization's external identifier - commonly used when migrating from or mapping to other systems.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "handle",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "A unique handle for the organization - can be used for dynamic callback urls."
+							"description": "A unique handle for the organization - can be used for dynamic callback urls.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"bool": {
 							"computed_optional_required": "computed_optional",
-							"description": "If users become members of this organization when the org code is supplied during authentication."
+							"description": "If users become members of this organization when the org code is supplied during authentication.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "is_auto_membership_enabled"
 					},
@@ -854,14 +1143,38 @@
 						"name": "link_color",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - link color."
+							"description": "The organization's brand settings - link color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "link_color_dark",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - dark mode link color."
+							"description": "The organization's brand settings - dark mode link color.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
@@ -875,28 +1188,76 @@
 						"name": "sender_email",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The email address that will be used in emails. Requires custom SMTP to be set up."
+							"description": "The email address that will be used in emails. Requires custom SMTP to be set up.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "sender_name",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The name of the organization that will be used in emails"
+							"description": "The name of the organization that will be used in emails",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "theme_code",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The organization's brand settings - theme/mode 'light' | 'dark' | 'user_preference'."
+							"description": "The organization's brand settings - theme/mode 'light' | 'dark' | 'user_preference'.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "code",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The unique identifier for the organization."
+							"description": "The unique identifier for the organization.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
@@ -905,21 +1266,57 @@
 							"description": "Domains allowed for self-sign up to this environment.  Empty array means no restrictions.",
 							"element_type": {
 								"string": {}
-							}
+							},
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "allowed_domains"
 					},
 					{
 						"int64": {
 							"computed_optional_required": "computed",
-							"description": "The border radius for buttons. Value is px, Kinde transforms to rem for rendering"
+							"description": "The border radius for buttons. Value is px, Kinde transforms to rem for rendering",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "button_border_radius"
 					},
 					{
 						"int64": {
 							"computed_optional_required": "computed",
-							"description": "The border radius for cards. Value is px, Kinde transforms to rem for rendering"
+							"description": "The border radius for cards. Value is px, Kinde transforms to rem for rendering",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "card_border_radius"
 					},
@@ -927,48 +1324,132 @@
 						"name": "color_scheme",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The color scheme for the environment used for meta tags based on the theme code"
+							"description": "The color scheme for the environment used for meta tags based on the theme code",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknownUnless(\"theme_code\")"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "created_on",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "Date of organization creation in ISO 8601 format."
+							"description": "Date of organization creation in ISO 8601 format.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "favicon_fallback",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The favicon URL to be used as a fallback in browsers that don't support SVG, add a PNG"
+							"description": "The favicon URL to be used as a fallback in browsers that don't support SVG, add a PNG",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "favicon_svg",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The organization's SVG favicon URL. Optimal format for most browsers"
+							"description": "The organization's SVG favicon URL. Optimal format for most browsers",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"int64": {
 							"computed_optional_required": "computed",
-							"description": "The border radius for inputs. Value is px, Kinde transforms to rem for rendering"
+							"description": "The border radius for inputs. Value is px, Kinde transforms to rem for rendering",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "input_border_radius"
 					},
 					{
 						"bool": {
 							"computed_optional_required": "computed",
-							"description": "Whether the organization is the default organization."
+							"description": "Whether the organization is the default organization.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "is_default"
 					},
 					{
 						"bool": {
 							"computed_optional_required": "computed_optional",
-							"description": "Whether the organization is currently suspended or not."
+							"description": "Whether the organization is currently suspended or not.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "is_suspended"
 					},
@@ -976,21 +1457,57 @@
 						"name": "logo",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The organization's logo URL."
+							"description": "The organization's logo URL.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "logo_dark",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The organization's logo URL to be used for dark themes."
+							"description": "The organization's logo URL to be used for dark themes.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "suspended_on",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The date the organization was suspended in ISO 8601 format. Null if not suspended."
+							"description": "The date the organization was suspended in ISO 8601 format. Null if not suspended.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknownUnless(\"is_suspended\")"
+									}
+								}
+							]
 						}
 					}
 				]
@@ -1004,28 +1521,76 @@
 						"name": "description",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The permission's description."
+							"description": "The permission's description.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "key",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The permission identifier to use in code."
+							"description": "The permission identifier to use in code.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "name",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The permission's name."
+							"description": "The permission's name.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "id",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The unique identifier of the resource."
+							"description": "The unique identifier of the resource.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					}
 				]
@@ -1046,13 +1611,37 @@
 						"name": "description",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The role's description."
+							"description": "The role's description.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"bool": {
 							"computed_optional_required": "computed_optional",
-							"description": "Set role as default for new users."
+							"description": "Set role as default for new users.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						},
 						"name": "is_default_role"
 					},
@@ -1060,21 +1649,57 @@
 						"name": "key",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The role identifier to use in code."
+							"description": "The role identifier to use in code.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "name",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The role's name."
+							"description": "The role's name.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "id",
 						"string": {
 							"computed_optional_required": "computed",
-							"description": "The identifier for the role."
+							"description": "The identifier for the role.",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					}
 				]
@@ -1088,25 +1713,49 @@
 						"name": "description",
 						"string": {
 							"computed_optional_required": "computed_optional",
-							"description": "The webhook description"
+							"description": "The webhook description",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/timwis/terraform-provider-kinde/internal/planmodifiers"
+											}
+										],
+										"schema_definition": "planmodifiers.KeepStateForUnknown()"
+									}
+								}
+							]
 						}
 					},
 					{
 						"name": "endpoint",
 						"string": {
 							"computed_optional_required": "required",
-							"description": "The webhook endpoint url"
+							"description": "The webhook endpoint url",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.RequiresReplace()"
+									}
+								}
+							]
 						}
 					},
 					{
-						"list": {
+						"name": "event_types",
+						"set": {
 							"computed_optional_required": "required",
 							"description": "Array of event type keys",
 							"element_type": {
 								"string": {}
 							}
-						},
-						"name": "event_types"
+						}
 					},
 					{
 						"name": "name",
@@ -1118,7 +1767,19 @@
 					{
 						"name": "id",
 						"string": {
-							"computed_optional_required": "computed"
+							"computed_optional_required": "computed",
+							"plan_modifiers": [
+								{
+									"custom": {
+										"imports": [
+											{
+												"path": "github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+											}
+										],
+										"schema_definition": "stringplanmodifier.UseStateForUnknown()"
+									}
+								}
+							]
 						}
 					}
 				]
